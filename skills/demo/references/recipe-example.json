@@ -5,6 +5,16 @@
     "changeId": "example-change",
     "citation": "README"
   },
+  "presentation": {
+    "intro": {
+      "text": "See the home and settings pages before and after the change",
+      "durationMs": 2000
+    },
+    "outro": {
+      "text": "The home and settings pages have been recorded in both versions",
+      "durationMs": 3000
+    }
+  },
   "requirements": [
     {
       "id": "REQ-1",
@@ -57,7 +67,7 @@
         "focusSelector": "body",
         "framing": "full-page",
         "durationMs": 1500,
-        "annotation": "BEFORE - NOT WORKING",
+        "annotation": "Home page in the before version",
         "scroll": {
           "x": 0,
           "y": 0
@@ -73,7 +83,7 @@
         "focusSelector": "body",
         "framing": "full-page",
         "durationMs": 1500,
-        "annotation": "AFTER - WORKING",
+        "annotation": "Home page in the after version",
         "scroll": {
           "x": 0,
           "y": 0
@@ -89,7 +99,7 @@
         "focusSelector": "body",
         "framing": "full-page",
         "durationMs": 1500,
-        "annotation": "BEFORE - NOT WORKING",
+        "annotation": "Settings page in the before version",
         "scroll": {
           "x": 0,
           "y": 0
@@ -105,7 +115,7 @@
         "focusSelector": "body",
         "framing": "full-page",
         "durationMs": 1500,
-        "annotation": "AFTER - WORKING",
+        "annotation": "Settings page in the after version",
         "scroll": {
           "x": 0,
           "y": 0
@@ -136,9 +146,6 @@
   },
   "narration": {
     "enabled": true
-  },
-  "outputs": {
-    "root": ".tmp/demo"
   },
   "timeouts": {
     "startupMs": 30000,
