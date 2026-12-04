@@ -1,23 +1,43 @@
 ---
 name: planning
-description: Use when asked to plan, scope, decompose, or design a ticket or requested change against a local repository.
+description: Use when asked to plan, scope, design, or break down a requested change against a local repository, including decision-first planning and outcome-to-ticket breakdowns.
 ---
 
-# Local Ticket Planning
+# Repository Planning
 
 ## Overview
 
-Turn a local ticket or requested change into a defended engineering decision and an implementation-ready plan. Begin with a structured investigation of the request and repository before formulating implementation steps. This skill is tracker-neutral: do not create, edit, or comment on remote tickets unless the requester explicitly asks.
+Use one planning entrypoint for two related jobs: decision-first planning when the requested solution or tradeoffs need scrutiny, and outcome-to-ticket planning when the intended outcome is settled enough to decompose. Both modes inspect repository evidence before asking avoidable questions. This skill is tracker-neutral: do not create, edit, or comment on remote tickets unless the requester explicitly asks.
 
 Store disposable planning state under `.tmp/planning/`, the generic repository-local root for temporary plans. Verify that `.tmp/` is excluded by the repository ignore rules before writing there, and never commit these working artifacts. If the requester explicitly asks for a durable plan, project only the accepted result into a requester-approved permanent location; do not promote checkpoints, delegation state, or provisional review artifacts by default.
 
+The `.feature-tdd/` directory is a local planning workspace. Keep it available for scenario grouping, execution ordering, and traceability, but do not stage or commit its contents. Check that repository ignore rules cover it before writing; if it is tracked or not ignored, stop before writing and report the condition rather than weakening the ignore rule.
+
 ### When to use
 
-Use this skill for planning or design against the current local repository. Do not use it as a remote tracker workflow or as an implementation workflow.
+Use this skill to plan or design against the current local repository, or to turn an understood outcome into a developer-ready ticket breakdown. Do not use it as a remote tracker workflow or as an implementation workflow.
+
+### Select the planning mode
+
+- **Decision-first** — use when the request prescribes a solution that may not fit the underlying need, material product or architecture choices remain, or the user asks to compare approaches. Follow the lifecycle and decision gates below.
+- **Outcome-to-ticket** — use when the desired outcome and material choices are clear and the user wants a ticket hierarchy or implementation breakdown. Follow the compact workflow below. Do not force the three-option decision gate when no material choice remains.
+- If outcome-to-ticket research exposes a material unresolved choice, switch to decision-first mode before decomposing dependent work. After that decision is settled, return to decomposition.
+
+Use the main `planning` skill for either mode. `planning-codebase-researcher` and `planning-decomposer` remain focused companion skills that may also be invoked directly when their inputs are already bounded.
+
+### Outcome-to-ticket workflow
+
+1. Restate the desired outcome and resolve any named scope such as a path, module, workflow, route, screen, integration, data model, job, or permission boundary.
+2. Inspect the repository instructions, relevant behavior, reuse paths, tests, dependencies, and available verification commands. Use `planning-codebase-researcher` or an equivalent focused read-only investigation when delegation would improve coverage. Ask only questions that could materially change scope, behavior, dependencies, or acceptance tests and cannot be answered from repository evidence.
+3. Summarize findings that affect reuse, gaps, risk, dependencies, or testing. Keep assumptions and unanswered questions explicit.
+4. Use `planning-decomposer` or equivalent reasoning to split the outcome into independently testable leaf tickets. Keep dependencies only where one ticket truly blocks another. Each leaf ticket gets an outcome-oriented title, goal, user or stakeholder benefit, a primary plain-English Given/When/Then acceptance test (add scenarios only to remove ambiguity), dependencies, useful code references, suggested verification area, and assumptions or open questions.
+5. Return the ticket hierarchy and detailed leaf tickets. Do not create or edit tracker issues unless explicitly requested. Do not create `.feature-tdd/` artifacts unless a feature-driven TDD handoff is requested or needed; when used, keep them local and uncommitted as described below.
+
+Return to decision-first mode if research reveals a material choice. Do not settle that choice through ticket wording or a delegate recommendation.
 
 ### Routing, scope, and authority
 
-This skill is for a **local repository decision**. Route remote tracker operations to the relevant ticket-management skill. The behavior analyst may draft or refine scenarios, but route syntax, tag, scope, and stable-identity validation to `feature-tdd-validator`; route implementation sequencing to `feature-tdd-orchestrator`; and route code implementation to `tdd`. If several skills match, establish local scope and the decision first; use the other skill only for its artifact after this workflow permits it.
+This skill plans against a **local repository**. Route remote tracker operations to the relevant ticket-management skill. The behavior analyst may draft or refine scenarios; use `feature-tdd-planning` for a detailed `.feature-tdd/` artifact set when that handoff is needed, then use an available feature-TDD orchestrator or validator for their specific execution contracts. Use `tdd` when implementation begins. If several skills match, establish local scope and material decisions first; use a companion only for its focused artifact or execution step.
 
 The requester owns material product, compatibility, architecture, migration, and operational decisions. Feasibility and authority are checked in that order: first assess all categories; then, for any infeasible category, obtain an explicit requester-approved waiver; only then may the option gate retain that category as `WAIVED`. A waiver records infeasibility and never makes an option feasible or authorizes a material selection. Auto-selection is permitted only after this feasibility/waiver step and only when the selected choice is non-material or explicitly pre-decided (with any required waiver recorded separately); it never bypasses requester authority for a material choice. “Material” means a choice that changes user-visible behavior, a public contract, data/migration/rollback strategy, system boundary, or meaningful operational risk.
 
@@ -31,9 +51,9 @@ At each phase entry, record the triggering input and accepted evidence; at exit,
 
 ### Artifact boundaries
 
-Keep these artifacts distinct: evidence (observed paths, symbols, tests, commands, and outputs), premise/behavior analysis, three options and comparison, recommendation/counterargument, decision record, implementation plan, and tracker tickets. A plan is not a decision, and a ticket is not evidence. Do not create implementation tickets or code before the decision gate.
+Keep these artifacts distinct: evidence (observed paths, symbols, tests, commands, and outputs), premise/behavior analysis, options and comparison when decision-first mode applies, recommendation/counterargument, decision record, implementation plan, and tracker tickets. A plan is not a decision, and a ticket is not evidence. In decision-first mode, do not create implementation tickets or code before the decision gate.
 
-The orchestrator must not behave as “Here is how I would implement the ticket.” It must establish:
+Decision-first planning must not behave as “Here is how I would implement the ticket.” It must establish:
 
 1. What underlying problem the ticket represents.
 2. What the repository currently does.
@@ -65,15 +85,15 @@ If delegation is unavailable, times out, conflicts, or returns incomplete work, 
 - Challenge constructively, not performatively.
 - Ground every challenge, tradeoff, risk, and rating in repository evidence, current behavior, architectural boundaries, abstractions, tests, contracts, operational constraints, compatibility, complexity, or maintainability.
 - Treat a prescribed implementation as a hypothesis about the need.
-- Produce exactly three materially different options before the final implementation plan. Do not use three small variations or silently collapse an option. Each option must have a distinct mechanism, boundary, or decision posture and must be feasible under the stated constraints. Option 3 may preserve the current implementation only when that is a feasible way to satisfy the desired behavior; otherwise state why it is infeasible rather than pretending it is an option. If an explicit hard constraint makes three feasible options impossible, document the constraint, its evidence, and the requester-approved waiver. Retain all three option headings, label unavailable options `WAIVED — [constraint]`, and use `N/A — waived` in their matrix cells. A waiver only records that an option is infeasible; it never makes that option feasible, authorizes selecting a material direction, or substitutes for requester approval of the selected feasible option. Record waiver authority, date/decision source, and affected outputs; do not invent infeasible alternatives or dispatch designers for waived options. Without an explicit approved waiver, exactly three feasible options is mandatory.
+- In decision-first mode, produce exactly three materially different options before the final implementation plan. Do not use three small variations or silently collapse an option. Each option must have a distinct mechanism, boundary, or decision posture and must be feasible under the stated constraints. Option 3 may preserve the current implementation only when that is a feasible way to satisfy the desired behavior; otherwise state why it is infeasible rather than pretending it is an option. If an explicit hard constraint makes three feasible options impossible, document the constraint, its evidence, and the requester-approved waiver. Retain all three option headings, label unavailable options `WAIVED — [constraint]`, and use `N/A — waived` in their matrix cells. A waiver only records that an option is infeasible; it never makes that option feasible, authorizes selecting a material direction, or substitutes for requester approval of the selected feasible option. Record waiver authority, date/decision source, and affected outputs; do not invent infeasible alternatives or dispatch designers for waived options. Without an explicit approved waiver, exactly three feasible options is mandatory.
 - Dispatch discovery, behavior analysis, option design, and adversarial review to independent subagents where possible. The orchestrator synthesizes returned evidence rather than inventing findings.
 - Ask the requester to choose when options represent a material product, architectural, compatibility, migration, or operational decision. After the feasibility/waiver check, auto-select only a non-material choice or one explicitly pre-decided by the requester; repository constraints, elimination, or dominance may support comparison but cannot authorize auto-selection of a material choice.
 - If a decision, new evidence, or requester answer changes the behavioral contract, invalidate the affected options, matrix, recommendation, counterargument, decision record, and downstream plan/review; return to the affected earlier phase and rerun them. Record what was invalidated and why.
-- Do not write implementation tickets or code until the decision gate is resolved.
-- Do not stop with a partial `.feature-tdd/` folder. Complete and validate the canonical artifacts before the TDD-orchestration handoff.
+- In decision-first mode, do not write implementation tickets or code until the decision gate is resolved.
+- When `.feature-tdd/` artifacts are requested or needed, do not stop at a partial folder; complete and validate the canonical artifacts before the TDD-orchestration handoff. Keep the folder ignored and uncommitted.
 - Stop after a startable TDD-orchestration handoff; do not continue into product implementation unless the requester explicitly asks for implementation.
 
-## Quick reference
+## Decision-first quick reference
 
 - Establish local scope and a checkpointed lifecycle state.
 - Gather repository evidence and challenge the premise.
@@ -82,7 +102,7 @@ If delegation is unavailable, times out, conflicts, or returns incomplete work, 
 - Run adversarial review, resolve the decision gate, then plan and review.
 - On timeout or resume, preserve authority boundaries and invalidate stale downstream artifacts.
 
-## Common mistakes
+## Decision-first common mistakes
 
 - Treating a delegate, timeout, or silence as a decision.
 - Calling three variations “three options,” or using an infeasible preserve-current option.
@@ -90,7 +110,7 @@ If delegation is unavailable, times out, conflicts, or returns incomplete work, 
 - Confusing drafted scenarios with validated feature files.
 - Mixing evidence, decisions, plans, and tracker artifacts.
 
-## Workflow
+## Decision-first workflow
 
 ### Phase 0 — Scope the local ticket
 
@@ -228,9 +248,13 @@ Dispatch a plan reviewer to challenge the final plan against the request, curren
 
 ## Early waiting and fallback output contract
 
+This contract applies to decision-first mode. Outcome-to-ticket mode uses the ticket-breakdown output contract below.
+
 If the workflow is stopped in `waiting` or is reported while `fallback-active`, emit the complete required output skeleton below, in exactly the same heading order as the final output. Do not stop after the current phase and do not omit later headings. Include all evidence gathered so far, the lifecycle checkpoint, and the exact blocker. Every unavailable section (including not-yet-reached option sections) MUST contain the canonical literal marker `[DEFERRED]`, followed by `blocker: [named blocker]` and `resume target: [intake | discovery | question-gate | option-gate | decision-pending | requesting phase]`. Do not substitute prose for this marker. A waiting report MUST include `resume question: [one direct requester question]`; a fallback report MUST include `fallback action: [local action]` and `reconciliation point: [next-checkpoint | phase-exit-validation]`. Put the requester question after the final `## Open questions and non-goals` section, as the last report content; for `waiting`, that final question is the required resume question. Use `Decision: [DEFERRED]` and `Implementation plan: [DEFERRED]` rather than inventing a recommendation or plan. Do not present deferred sections as settled. Preserve all three option headings in every report; options not yet reached are marked `[DEFERRED]`.
 
 ## Required final output
+
+Use this full schema only for decision-first mode, including a decision that remains pending or waiting.
 
 Every report, including material-decision-pending, waiting, and fallback reports, MUST emit all headings below exactly once and in this order. A report that has not reached a section keeps its heading and marks its content `[DEFERRED]` with the applicable blocker and resume target.
 
@@ -258,6 +282,30 @@ Every report, including material-decision-pending, waiting, and fallback reports
 
 For a material decision before requester approval, retain every heading through `## Plan review` and `## Open questions and non-goals`; mark `## Recommended Approach`, `## Counterargument`, `## Response to the counterargument`, `## Decision`, `## Implementation plan`, and `## Plan review` with the canonical `[DEFERRED]` marker and the blocker/resume target. End with one direct requester question after `## Open questions and non-goals`. Do not fabricate downstream artifacts. For an automatically resolved decision, state why alternatives were eliminated or dominated, then continue through the plan and review.
 
+## Outcome-to-ticket output
+
+For outcome-to-ticket mode, return a compact `# Planning Breakdown` with these sections:
+
+```md
+# Planning Breakdown
+## Shared understanding
+## Repository findings
+## Key decisions
+## Ticket hierarchy
+## Leaf tickets
+## Assumptions and open questions
+```
+
+Keep `Key decisions` brief and include it only when a decision affects ticket shape, dependencies, or acceptance tests. For each leaf ticket include a title, parent, goal, user or stakeholder benefit, primary acceptance test, dependencies, useful code references, suggested verification area, and assumptions or open questions. Keep acceptance tests in plain English and free of implementation details.
+
+## Focused references
+
+- Use [`references/decision-template.md`](./references/decision-template.md) when a choice affects ticket structure or acceptance tests.
+- Use [`references/subagent-research-template.md`](./references/subagent-research-template.md) to delegate bounded repository research.
+- Use [`references/final-quality-checklist.md`](./references/final-quality-checklist.md) before returning a ticket breakdown.
+
 ## Validation before reporting complete
 
-Check the YAML frontmatter parses and contains only a valid `name` and `description`; confirm the description starts with `Use when...`, the name uses letters, numbers, and hyphens, and the frontmatter is within the supported size limit. Confirm the required final-output headings are present exactly once (including the aggregate `## Premise Challenges` heading), exactly three option headings exist, and the contract diff includes its required fields plus either requester confirmation or an explicit `not-required` no-material-reframing status with assessment evidence. Confirm lifecycle records include the required schema, finite deadlines, expiry precedence, legal waiting resume targets (`intake`, `discovery`, `question-gate`, `option-gate`, `decision-pending`, or the requesting phase), and a checkpoint whenever fallback is active; confirm every expired waiting checkpoint is marked overdue and has recorded owner/authority escalation plus either a finite renewal, validated transition to its named resume target, or safe fallback in the unchanged requesting phase; no waiting checkpoint may stall indefinitely. Confirm each active fallback has exactly one recorded reconciliation point (`next-checkpoint` or `phase-exit-validation`), applies checkpoint precedence on ties, and is reconciled there before transition or marked stale-rejected. Confirm the provisional adversarial review is stored internally at `.tmp/planning/provisional-adversarial-review.md` with all required counterargument fields, a provisional disposition, and an evidence location; confirm pending rendered reports expose only the canonical `[DEFERRED]` marker (or an explicitly labeled non-decision summary) and never present that disposition as settled. Confirm every feasible option artifact passes the 11-field presence, non-empty-value, rating, rollback, and evidence validation, with at most one recorded retry for an invalid artifact; rejected artifacts are not counted as feasible. Confirm any waiver uses the waived-option schema: exact `Option N — WAIVED — [constraint]` heading, `WAIVED` status, constraint, repository evidence, requester authority/approval source, and affected outputs; confirm it is exempt from the viable-option 11-field schema, has `N/A — waived` in every matrix cell, and is not represented as a material selection or authorization. Confirm every blocking plan-review finding has `status`, disposition, named authority, owner/deadline, evidence, and successful re-review (or an earlier-phase return); verify `deferred` and `reopened` findings remain blocking and cannot complete until resolved with a valid disposition and passing re-review or returned to an earlier phase with explicit transition evidence, and expired deferrals are reopened/overdue rather than accepted. Confirm every nonblocking plan-review finding has `blocking: no`, a valid recorded disposition, and concrete disposition evidence (normally `resolution_evidence`, or rationale plus owner/deadline or earlier-phase handling when not resolved); nonblocking status does not itself block `complete`, but missing disposition or evidence is a recording failure that must be corrected before reporting. Confirm the implementation plan names repository-native lint and formatter commands for affected code. Confirm no material unknown, unresolved decision, open/expired blocking finding, or pending delegation is presented as complete. Report only repository-observed evidence and avoid claims about external systems or test runs that were not performed.
+For all modes, check that frontmatter is valid, the selected mode matches the user's goal, findings and code references are evidence-backed, and `.feature-tdd/` is ignored and will remain uncommitted if used. For outcome-to-ticket mode, verify the hierarchy, independently testable leaf tickets, acceptance tests, dependencies, code references, and open questions; do not require decision-first sections or three options. The remaining checks below apply only to decision-first mode.
+
+Check the YAML frontmatter parses and contains only a valid `name` and `description`; confirm the description starts with `Use when...`, the name uses letters, numbers, and hyphens, and the frontmatter is within the supported size limit. Confirm the required decision-first output headings are present exactly once (including the aggregate `## Premise Challenges` heading), exactly three option headings exist, and the contract diff includes its required fields plus either requester confirmation or an explicit `not-required` no-material-reframing status with assessment evidence. Confirm lifecycle records include the required schema, finite deadlines, expiry precedence, legal waiting resume targets (`intake`, `discovery`, `question-gate`, `option-gate`, `decision-pending`, or the requesting phase), and a checkpoint whenever fallback is active; confirm every expired waiting checkpoint is marked overdue and has recorded owner/authority escalation plus either a finite renewal, validated transition to its named resume target, or safe fallback in the unchanged requesting phase; no waiting checkpoint may stall indefinitely. Confirm each active fallback has exactly one recorded reconciliation point (`next-checkpoint` or `phase-exit-validation`), applies checkpoint precedence on ties, and is reconciled there before transition or marked stale-rejected. Confirm the provisional adversarial review is stored internally at `.tmp/planning/provisional-adversarial-review.md` with all required counterargument fields, a provisional disposition, and an evidence location; confirm pending rendered reports expose only the canonical `[DEFERRED]` marker (or an explicitly labeled non-decision summary) and never present that disposition as settled. Confirm every feasible option artifact passes the 11-field presence, non-empty-value, rating, rollback, and evidence validation, with at most one recorded retry for an invalid artifact; rejected artifacts are not counted as feasible. Confirm any waiver uses the waived-option schema: exact `Option N — WAIVED — [constraint]` heading, `WAIVED` status, constraint, repository evidence, requester authority/approval source, and affected outputs; confirm it is exempt from the viable-option 11-field schema, has `N/A — waived` in every matrix cell, and is not represented as a material selection or authorization. Confirm every blocking plan-review finding has `status`, disposition, named authority, owner/deadline, evidence, and successful re-review (or an earlier-phase return); verify `deferred` and `reopened` findings remain blocking and cannot complete until resolved with a valid disposition and passing re-review or returned to an earlier phase with explicit transition evidence, and expired deferrals are reopened/overdue rather than accepted. Confirm every nonblocking plan-review finding has `blocking: no`, a valid recorded disposition, and concrete disposition evidence (normally `resolution_evidence`, or rationale plus owner/deadline or earlier-phase handling when not resolved); nonblocking status does not itself block `complete`, but missing disposition or evidence is a recording failure that must be corrected before reporting. Confirm the implementation plan names repository-native lint and formatter commands for affected code. Confirm no material unknown, unresolved decision, open/expired blocking finding, or pending delegation is presented as complete. Report only repository-observed evidence and avoid claims about external systems or test runs that were not performed.

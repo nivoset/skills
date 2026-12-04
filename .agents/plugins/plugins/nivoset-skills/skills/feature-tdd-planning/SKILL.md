@@ -7,11 +7,13 @@ description: Use when a repository needs a `.feature-tdd` planning folder, featu
 
 Create the planning and execution-documentation foundation for feature-driven TDD. This skill plans work; it does not implement product code or silently invent requirements.
 
+`.feature-tdd/` is a local planning workspace, not a deliverable to commit. Confirm the repository ignores it before writing; never stage or commit its contents. If the directory is tracked or not ignored, stop before writing and report that condition without changing ignore rules. Its artifacts may be read by the planning handoff and implementation workflow while present in the local workspace.
+
 ## Before writing
 
 1. Locate feature files, requirements, contracts, ADRs, schemas, repository policies, tag catalogs, and selector adapters.
 2. Check for an existing `.feature-tdd/` or documented equivalent.
-3. Reuse an existing canonical root only when its README and ledger identify it and the complete artifact set is present. Otherwise create `.feature-tdd/`.
+3. Reuse an existing canonical root only when its README and ledger identify it and the complete artifact set is present. Otherwise create `.feature-tdd/` after confirming it is ignored and untracked.
 4. Preserve evidence separately from interpretation. Cite stable paths and sections.
 5. Record missing authoritative inputs as blockers or `@human-required`; never guess.
 
