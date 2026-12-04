@@ -37,7 +37,7 @@ Return to decision-first mode if research reveals a material choice. Do not sett
 
 ### Routing, scope, and authority
 
-This skill plans against a **local repository**. Route remote tracker operations to the relevant ticket-management skill. The behavior analyst may draft or refine scenarios; use `feature-tdd-planning` for a detailed `.feature-tdd/` artifact set when that handoff is needed, then use an available feature-TDD orchestrator or validator for their specific execution contracts. Use `tdd` when implementation begins. If several skills match, establish local scope and material decisions first; use a companion only for its focused artifact or execution step.
+This skill plans against a **local repository**. Route remote tracker operations to the relevant ticket-management skill. The behavior analyst may draft or refine scenarios and validate them against repository conventions. Use `tdd` when implementation begins. If `.feature-tdd/` is already present and valid, pass its relevant artifacts to TDD; if it is absent, include the next smallest behavior and verification step in the handoff instead of blocking on a generated artifact set. If several skills match, establish local scope and material decisions first; use a companion only for its focused artifact or execution step.
 
 The requester owns material product, compatibility, architecture, migration, and operational decisions. Feasibility and authority are checked in that order: first assess all categories; then, for any infeasible category, obtain an explicit requester-approved waiver; only then may the option gate retain that category as `WAIVED`. A waiver records infeasibility and never makes an option feasible or authorizes a material selection. Auto-selection is permitted only after this feasibility/waiver step and only when the selected choice is non-material or explicitly pre-decided (with any required waiver recorded separately); it never bypasses requester authority for a material choice. “Material” means a choice that changes user-visible behavior, a public contract, data/migration/rollback strategy, system boundary, or meaningful operational risk.
 
@@ -90,7 +90,7 @@ If delegation is unavailable, times out, conflicts, or returns incomplete work, 
 - Ask the requester to choose when options represent a material product, architectural, compatibility, migration, or operational decision. After the feasibility/waiver check, auto-select only a non-material choice or one explicitly pre-decided by the requester; repository constraints, elimination, or dominance may support comparison but cannot authorize auto-selection of a material choice.
 - If a decision, new evidence, or requester answer changes the behavioral contract, invalidate the affected options, matrix, recommendation, counterargument, decision record, and downstream plan/review; return to the affected earlier phase and rerun them. Record what was invalidated and why.
 - In decision-first mode, do not write implementation tickets or code until the decision gate is resolved.
-- When `.feature-tdd/` artifacts are requested or needed, do not stop at a partial folder; complete and validate the canonical artifacts before the TDD-orchestration handoff. Keep the folder ignored and uncommitted.
+- Do not create `.feature-tdd/` by default. If the requester explicitly asks for its artifact set, create or reconcile the canonical files locally, validate their paths and links, and keep the folder ignored and uncommitted.
 - Stop after a startable TDD-orchestration handoff; do not continue into product implementation unless the requester explicitly asks for implementation.
 
 ## Decision-first quick reference
@@ -155,7 +155,7 @@ Keep delegated findings separate from the rendered report. Aggregate every accep
 
 ### Phase 2 — Behavior and validation discovery
 
-Dispatch a behavior analyst to define the behavioral contract, generate or refine BDD/Gherkin scenarios, inspect existing tests, identify edge cases, and surface behavioral collisions. Prefer observable outcomes over implementation details. Use `feature-tdd-validator` for validating feature-file scope, tags, and stable scenario identities; do not claim validation merely because scenarios were drafted. Use `feature-tdd-orchestrator` only after the decision gate for implementation sequencing. Loop to Phase 1 if this changes the underlying problem.
+Dispatch a behavior analyst to define the behavioral contract, generate or refine BDD/Gherkin scenarios, inspect existing tests, identify edge cases, and surface behavioral collisions. Prefer observable outcomes over implementation details. Check feature-file scope, tags, and scenario identities against repository conventions and report only checks actually completed. Loop to Phase 1 if this changes the underlying problem.
 
 ### Phase 3 — Three-option design gate
 
@@ -238,9 +238,9 @@ A waiver is a decision, not a formatting escape hatch. Before using `WAIVED`, pr
 
 Only after the approach is resolved, turn the accepted evidence and decision into an ordered, step-by-step implementation plan. Use repository-specific paths and symbols. Break work into independently testable slices with dependencies, acceptance criteria, BDD scenario references, migration/rollout notes, rollback, and explicit non-goals. Name the repository-native lint, formatter, type-check, build, and targeted-test commands applicable to the affected code. Implementation must run the applicable lint and formatter checks before completion, plus type-check, build, and targeted tests when the repository provides them; do not claim any command passed unless it is executed. Hand off decomposition to `planning-decomposer` when available.
 
-### TDD orchestration handoff
+### TDD handoff
 
-After the decision is settled and the implementation plan has passed review, hand off to `feature-tdd-planning` to create or reconcile the complete `.feature-tdd/` artifact set. Do not report planning complete until every required planning artifact has repository-specific content, paths and scenario IDs resolve, tags are valid, the execution graph is acyclic, traceability is bidirectional, and the review has no unresolved blocking finding. Then invoke `feature-tdd-orchestrator` and stop at the handoff boundary only when it confirms that the ordered TDD work can be started. “Ready” means orchestration inputs are complete and startable; it does not mean implementation has begun or finished.
+After the decision is settled and the implementation plan has passed review, hand off the accepted behavior contract, relevant tests, risks, and next action to `tdd`. If a valid `.feature-tdd/` folder exists, include the applicable scenario IDs, ordering, and traceability references. If it does not exist, name the next smallest unmet behavior, the narrowest verification step, its exact test or command, and the expected evidence; TDD can continue locally without a generated planning folder. Keep `.feature-tdd/` ignored and uncommitted whether created by explicit request or supplied as existing context.
 
 ### Plan review
 
