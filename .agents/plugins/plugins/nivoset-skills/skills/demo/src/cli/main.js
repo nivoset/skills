@@ -1,6 +1,7 @@
 const cp=require('node:child_process');
 const fs=require('node:fs');
 const path=require('node:path');
+const {outputRoot}=require('../recipe/validate');
 
 const captureStatus=(events,requirements)=>{
   const everyRequirementPassed=(requirements||[]).length>0&&(requirements||[]).every(requirement=>
@@ -9,7 +10,7 @@ const captureStatus=(events,requirements)=>{
 };
 
 function createMain(deps){
-  const {DEMO_ROOT,VERSION,CODES,validate,canon,option,resolveRun,runId,ignored,read,review,capture,manifest,recipeHash}=deps;
+  const {VERSION,CODES,validate,canon,option,resolveRun,runId,read,review,capture,manifest,recipeHash}=deps;
   const writeScript=(run,recipe)=>{
     const file=path.join(run,'review','script.json');
     fs.mkdirSync(path.dirname(file),{recursive:true});
@@ -21,7 +22,7 @@ function createMain(deps){
   return async function main(argv=process.argv.slice(2)){
     const [command,...args]=argv;
     if(command==='--help'||!command){
-      console.log('demo validate --recipe FILE | review --recipe FILE --run-id ID | run --recipe FILE [--run-id ID] | verify-manifest --run-id ID|--latest | doctor');
+      console.log('demo validate --recipe FILE | review --recipe FILE --run-id ID | run --recipe FILE [--run-id ID] | verify-manifest --recipe FILE (--run-id ID|--latest) | doctor');
       return;
     }
     if(command==='doctor'){
@@ -42,12 +43,15 @@ function createMain(deps){
         console.error('ffmpeg: missing');
         blocked=true;
       }
+      const ffprobe=cp.spawnSync('ffprobe',['-version'],{encoding:'utf8'});
+      if(ffprobe.status===0)console.log('ffprobe: ok');
+      else{console.error('ffprobe: missing (required to compose captured video)');blocked=true}
       if(blocked)process.exitCode=CODES.BLOCKED;
       return;
     }
 
     let recipeFile;
-    try{recipeFile=option(args,'--recipe',{required:['validate','review','run'].includes(command)})}
+    try{recipeFile=option(args,'--recipe',{required:['validate','review','run','verify-manifest'].includes(command)})}
     catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}
 
     if(command==='validate'){
@@ -62,13 +66,12 @@ function createMain(deps){
     if(command==='review'){
       let id;
       try{id=option(args,'--run-id',{required:true})}catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}
-      let run;
-      try{run=resolveRun(id)}catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}
       const recipe=read(recipeFile);
       const result=validate(recipe);
       if(!result.ok)return fail(result.errors.join('\n'),CODES.BLOCKED);
+      let run;
+      try{run=resolveRun(id,recipe)}catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}
       if(!recipe.source?.changeId&&!recipe.source?.citation)return fail('source.changeId or source.citation is required for review provenance',CODES.NEEDS_CLARIFICATION);
-      if(!ignored(run))return fail('run root is not ignored',CODES.ARTIFACT_FAILED);
       fs.mkdirSync(run,{recursive:true});
       const featureHash=review(run,recipe);
       const hash=recipeHash(recipe,canon);
@@ -82,16 +85,24 @@ function createMain(deps){
       let id;
       try{id=option(args,'--run-id')}catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}
       if(args.includes('--run-id')&&!id)return fail('--run-id requires a non-flag value',CODES.NEEDS_CLARIFICATION);
-      if(!id){
-        fs.mkdirSync(DEMO_ROOT,{recursive:true});
-        id=fs.readdirSync(DEMO_ROOT).filter(entry=>/^[A-Za-z0-9._-]+$/.test(entry)&&fs.existsSync(path.join(DEMO_ROOT,entry,'manifest.json'))).sort().pop();
+      const latest=args.includes('--latest');
+      if((!latest&&!id)||(latest&&id))return fail('verify-manifest requires exactly one of --run-id ID or --latest',CODES.NEEDS_CLARIFICATION);
+      let recipe;
+      try{recipe=read(recipeFile)}catch(error){return fail(error.message,CODES.BLOCKED)}
+      const validation=validate(recipe);
+      if(!validation.ok)return fail(validation.errors.join('\n'),CODES.BLOCKED);
+      if(!recipe.source?.changeId)return fail('verify-manifest requires source.changeId to identify the ticket output directory',CODES.NEEDS_CLARIFICATION);
+      const ticketRoot=outputRoot(recipe);
+      if(latest){
+        try{id=fs.readdirSync(ticketRoot,{withFileTypes:true}).filter(entry=>entry.isDirectory()&&/^\d{14}-[a-f0-9]{6}$/.test(entry.name)&&fs.existsSync(path.join(ticketRoot,entry.name,'manifest.json'))).map(entry=>entry.name).sort().pop()}catch{}
       }
+      if(!id)return fail('manifest not found',CODES.ARTIFACT_FAILED);
       let run;
-      if(id){try{run=resolveRun(id)}catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}}
-      const manifestFile=path.join(run||DEMO_ROOT,'manifest.json');
+      try{run=resolveRun(id,recipe)}catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}
+      const manifestFile=path.join(run,'manifest.json');
       if(!fs.existsSync(manifestFile))return fail('manifest not found',CODES.ARTIFACT_FAILED);
       const value=read(manifestFile);
-      const valid=value.schemaVersion==='1'&&value.files.every(file=>fs.existsSync(path.join(path.dirname(manifestFile),file.path)));
+      const valid=value.schemaVersion==='1'&&Array.isArray(value.files)&&value.files.every(file=>fs.existsSync(path.join(path.dirname(manifestFile),file.path)));
       console.log(JSON.stringify({valid,runId:value.runId,status:value.status}));
       if(!valid)process.exitCode=CODES.ARTIFACT_FAILED;
       return;
@@ -108,22 +119,27 @@ function createMain(deps){
         id=id||runId();
       }catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}
       let run;
-      try{run=resolveRun(id)}catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}
-      if(!ignored(run))return fail('run root is not ignored',CODES.ARTIFACT_FAILED);
+      try{run=resolveRun(id,recipe)}catch(error){return fail(error.message,CODES.NEEDS_CLARIFICATION)}
       fs.mkdirSync(run,{recursive:true});
       const script=writeScript(run,recipe);
       fs.writeFileSync(path.join(run,'recipe.frozen.json'),canon(recipe));
       fs.writeFileSync(path.join(run,'recipe.sha256'),recipeHash(recipe,canon));
-      console.log(`SCRIPT=${script}`);
       try{
         const result=await capture(recipe,run);
         const status=captureStatus(result.events,recipe.requirements);
         manifest(run,recipe,result,status);
-        console.log(`MP4=${result.artifacts?.mp4||'not-composed'}\nCONTACT_SHEET=${result.artifacts?.contactSheet||'not-composed'}\nMANIFEST=${path.join(run,'manifest.json')}`);
-        process.exitCode=status==='SUCCESS'?0:CODES.ASSERTION_FAILED;
+        if(status==='SUCCESS'){
+          console.log(`MP4=${result.artifacts?.mp4||'not-composed'}\nCONTACT_SHEET=${result.artifacts?.contactSheet||'not-composed'}\nMANIFEST=${path.join(run,'manifest.json')}\nSCRIPT=${script}`);
+          process.exitCode=0;
+        }else{
+          console.error(`DEMO FAILED: ${status}`);
+          console.error(`MANIFEST=${path.join(run,'manifest.json')}\nSCRIPT=${script}`);
+          process.exitCode=CODES[status]||CODES.ASSERTION_FAILED;
+        }
       }catch(error){
-        manifest(run,recipe,null,error.code||'BLOCKED');
+        manifest(run,recipe,error.result||null,error.code||'BLOCKED');
         console.error(error.message);
+        console.error(`MANIFEST=${path.join(run,'manifest.json')}\nSCRIPT=${script}`);
         process.exitCode=CODES[error.code]||CODES.BLOCKED;
       }
       return;
