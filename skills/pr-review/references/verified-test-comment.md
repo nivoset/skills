@@ -1,11 +1,13 @@
-# PR Bug Bash Comment
+# PR Finding Proven by a Temporary Test
 
-Use this format for each verified PR bug-bash finding. Keep the comment concise enough to post on GitHub, but complete enough for a repair agent to execute without hidden context.
+Use this format only when the user requested a test-backed review and a temporary behavior test was created and verified. Keep the comment concise enough to post on GitHub, but complete enough for a repair agent to execute without hidden context.
 
 ## Blocker With Verified Test
 
 ````md
-Blocker: [behavior-focused title]
+Finding: [behavior-focused title]
+Criticality: Critical | High | Medium | Low
+Confidence: Confirmed | High confidence | Likely
 
 Requirement source:
 [PR checklist item, Linear issue ID/title, acceptance criterion, API contract, or product copy that promises this behavior.]
@@ -17,7 +19,7 @@ Bug report:
   2. [next action]
 - Current behavior: [what happens on this branch]
 - Expected behavior: [what should happen instead]
-- Severity: [Critical / High / Medium / Low]
+- Impact: [security, privacy, data, money, reliability, or user impact]
 - Notes: [changed path, code path, logs, screenshots, or related ticket context]
 
 Verification:
@@ -38,7 +40,9 @@ Generated failing test:
 ## Suggestion With Verified Test
 
 ````md
-Suggestion: [behavior-focused title]
+Finding: [behavior-focused title]
+Criticality: Critical | High | Medium | Low
+Confidence: Confirmed | High confidence | Likely
 
 [One short paragraph explaining the concrete risk and why the current PR does not satisfy the discovered requirement.]
 
@@ -64,7 +68,9 @@ Fix boundary:
 Use this only when a failing test is impractical and the code evidence is decisive.
 
 ```md
-Blocker: [behavior-focused title]
+Finding: [behavior-focused title]
+Criticality: Critical | High | Medium | Low
+Confidence: Confirmed | High confidence | Likely
 
 Requirement source:
 [source of expected behavior]
