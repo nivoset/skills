@@ -174,49 +174,29 @@ The `vette` skill:
 
 ## Planning Skills
 
-This repository also includes a planning skill family:
+Use `planning` as the main entrypoint for local repository planning. It selects between decision-first planning for material tradeoffs and outcome-to-ticket planning when the desired result is settled. `planning-codebase-researcher` and `planning-decomposer` remain available as focused companions.
 
-- `planning-orchestrator`: researches the codebase, clarifies unresolved decisions, and returns a developer-consumable ticket breakdown
-- `planning-codebase-researcher`: maps existing behavior, reuse paths, risks, dependencies, and test coverage that matter to planning
-- `planning-decomposer`: splits a scoped outcome into independently testable leaf tickets with plain-English acceptance tests
+Install the planning entrypoint:
 
-### Install The Planning Skills
+```bash
+npx skills add https://github.com/nivoset/skills --skill planning
+```
 
-Install the full planning family:
+Install the focused companions when useful:
 
 ```bash
 npx skills add https://github.com/nivoset/skills --skill 'planning-*'
 ```
 
-Install only the orchestrator:
-
-```bash
-npx skills add https://github.com/nivoset/skills --skill planning-orchestrator
-```
-
-Install one focused planning skill:
-
-```bash
-npx skills add https://github.com/nivoset/skills --skill planning-decomposer
-```
-
-### Use The Planning Skills
-
-Use `planning-orchestrator` when you want one main entrypoint that researches first, asks only decision-critical questions, and returns a ticket tree with detailed leaf tickets.
-
 Example prompts:
 
 ```text
-Use planning-orchestrator to break this feature into implementation tickets after inspecting the repo first.
+Use planning to break this feature into implementation tickets after inspecting the repo first.
 ```
 
 ```text
-Use planning-orchestrator to plan the migration and call out real dependencies between tickets.
+Use planning to examine this migration request, challenge the premise, and compare approaches before proposing an implementation plan.
 ```
-
-Use a focused planning skill when you already know the scope and want one part of the workflow.
-
-Example prompts:
 
 ```text
 Use planning-codebase-researcher to map the current invitation flow and identify reuse points before we plan changes.
@@ -226,15 +206,7 @@ Use planning-codebase-researcher to map the current invitation flow and identify
 Use planning-decomposer to split this approved feature spec into independently testable tickets.
 ```
 
-### Planning Skill Behavior
-
-All planning skills:
-
-- inspect the repository before asking avoidable questions
-- prefer concise, evidence-backed code references with file paths and line numbers when available
-- keep ticket titles outcome-oriented and user- or stakeholder-legible
-- require plain-English acceptance tests for leaf tickets
-- keep long templates and checklists in skill-local `references/` files instead of bloating `SKILL.md`
+The `.feature-tdd/` directory is a local, gitignored planning workspace for feature scenarios, execution ordering, and traceability. Planning and TDD workflows may use it while present; do not stage or commit its contents.
 
 ## Publishing Guidance
 
