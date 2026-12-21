@@ -7,6 +7,8 @@ description: Use when refactoring existing code without changing its behavior or
 
 Protect one observable responsibility before moving it. A later agent should understand each private function from its name and use without opening its definition.
 
+**Prefer files under 100 lines of code. Aim for under 200 where practical.** Use size to spot cleanup opportunities, not as a quota. Keep related logic together when splitting it would make the behavior harder to follow.
+
 ## Dispatch
 
 Each link is a standalone prompt. Append only listed inputs. The coordinator sequences passes, logs results and may perform non-review work. Serialize writers.

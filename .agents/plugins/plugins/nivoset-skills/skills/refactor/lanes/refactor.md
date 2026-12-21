@@ -2,7 +2,9 @@
 
 Inputs: approved scope and paths, frozen public contract, affected callers, current test-readiness pass and check commands. Stop without production edits if the pass is missing or stale.
 
-Record the proposed boundary, affected files and callers, behavior to preserve and verification commands before editing. Leave a block in place if extraction would obscure its purpose or create tighter coupling.
+Record the proposed boundary, affected files and callers, behavior to preserve and verification commands before editing.
+
+Prefer files under 100 lines of code. Aim for under 200 where practical. Remove dead code and duplication first, then separate distinct responsibilities. Keep a larger file when splitting would obscure behavior or increase coupling. Never compress formatting or scatter related code just to hit a number.
 
 - Give each private function one responsibility. Keep related operations together and make inputs, effects and results easy to trace from the caller.
 - Extract a complete responsibility into a specifically named file when it stands alone. Keep smaller local operations near their callers. Avoid generic utility collections.
