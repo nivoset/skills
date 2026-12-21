@@ -11,4 +11,12 @@ Prefer files under 100 lines of code. Aim for under 200 where practical. Remove 
 - Apply `naming` to files, functions, parameters, imports and aliases. Use domain terms that distinguish effects from calculations and expose significant conditions. Parameterize real variation only. Do not force an abstraction.
 - Preserve public names, paths, signatures and behavior outside explicit user authorization. Update affected private references together. Do not rewrite tests to accommodate a changed result.
 
-Return changed paths and a list of every private function in this chunk, including existing functions and new helpers. Identify definitions, imports and caller ranges separately. Record untouched candidates and reasons. Keep the plan separate from reviewer inputs. If the scope or contract must expand, stop and return to mapping and readiness.
+## Behavior-first composition
+
+Keep the main page or screen component readable as a map of what users see and do. Show how named actions, state, hooks and child components connect. Extract implementation details, not the relationships between primary behaviors. A clear page takes priority over the line target.
+
+For example, `onClick={() => exportOrders(visibleOrders)}` shows which orders the user exports. Keep filtering, cancellation and export identifiable in the page rather than routing them all through `useOrdersPage()` and `<OrdersView {...page} />`. A focused `useCancelOrder()` can compose confirmation, mutation and refresh hooks for that one action. Avoid moving every detail back into the page.
+
+## Handoff
+
+Return changed paths, affected screen entry files and every private function in this chunk, including existing functions and new helpers. Identify definitions, imports and caller ranges separately. Record untouched candidates and reasons. Keep the plan separate from reviewer inputs. If the scope or contract must expand, stop and return to mapping and readiness.
