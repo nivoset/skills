@@ -7,11 +7,11 @@ description: Use when auditing an Epic, Feature, parent ticket, or ticket subtre
 
 ## Overview
 
-Objective Check validates whether a quest's objectives are covered by descendants, dependencies, blockers, acceptance criteria, and automated test evidence. It is an audit skill: do not silently change scope, do not implement code, do not manage PRs, and do not auto-promote tickets. Update stable comments for actionable findings, summarize triage-only blockers without noisy comments, and continue to the next eligible ticket when safe.
+Objective Check validates whether a parent ticket's objectives are covered by descendants, dependencies, blockers, acceptance criteria, and automated test evidence. It is an audit skill: do not silently change scope, do not implement code, do not manage PRs, and do not auto-promote tickets. Update stable comments for actionable findings, summarize triage-only blockers without noisy comments, and continue to the next eligible ticket when safe.
 
 ## Use With
 
-- Use after `questline` maps, grooms, or proposes a ticket tree.
+- Use once a ticket tree exists, regardless of who created it.
 - Use before `ticket-master`, `tdd`, or any implementation agent starts work from a parent ticket.
 - Use alongside tracker integrations that can fetch hierarchy, statuses, labels, dependencies, comments, branches, PRs, and workflow rules.
 
@@ -109,7 +109,7 @@ Next action: <continue / ask for split approval / no_runnable_work / stop root r
 |---------|------------------|
 | Validating only direct children | Traverse the full descendant tree. |
 | Treating manual testing as a replacement for automated evidence | Require planned automated coverage for every AC unless explicitly waived; require executed passing evidence for verification readiness. |
-| Auto-fixing scope gaps | Comment and ask/propose via `questline`; do not silently change scope. |
+| Auto-fixing scope gaps | Document the gap on the parent ticket and ask for approval before changing the breakdown. |
 | Stopping all work for a local leaf issue | Update the stable leaf finding and continue elsewhere unless the root contract is blocked. |
 | Commenting on triage-only blockers | Summarize triage blockers in no-runnable-work/refinement output unless there is a concrete validation finding. |
 | Hardcoding Linear statuses | Discover tracker mappings or ask; for current Linear TDD orchestration, Todo is the runnable status. |
