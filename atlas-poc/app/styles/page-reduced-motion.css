@@ -1,0 +1,12 @@
+.overview-copy {
+  max-width: 60ch;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  padding: 1rem 1.25rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-node {
+    transition: none;
+  }
+}
