@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "lockfile:format": "python3 scripts/format_lockfile.py"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^1.0.0",
