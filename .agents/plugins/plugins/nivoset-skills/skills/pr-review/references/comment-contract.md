@@ -6,6 +6,8 @@ Use concise comments that another coding agent can execute without private conte
 
 ```md
 Blocker: [behavior-focused title]
+Criticality: Critical | High | Medium | Low
+Confidence: Confirmed | High confidence | Likely
 
 Repair prompt:
 [Imperative sentence naming the user-facing behavior to restore.]
@@ -33,6 +35,8 @@ Fix boundary:
 
 ```md
 Suggestion: [behavior or test-quality title]
+Criticality: Critical | High | Medium | Low
+Confidence: Confirmed | High confidence | Likely
 
 [One paragraph explaining the concrete risk or coverage gap.]
 
@@ -79,5 +83,8 @@ Before posting or returning a comment, confirm:
 - It is tied to a changed line or clear PR-scoped path.
 - It names a user-visible failure, data/security risk, or concrete maintenance hazard.
 - It includes local verification evidence or states why local verification is not possible.
+- Any criticality label is assigned only after local validation; confidence is recorded separately.
 - It suggests a behavior-focused test name when a test is missing or weak.
 - It is not a style preference owned by formatter/linter.
+
+For findings proven with a temporary failing test, use [`verified-test-comment.md`](./verified-test-comment.md) to include the exact test code and verification result.

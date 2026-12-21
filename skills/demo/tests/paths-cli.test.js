@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
-const { validate, canon, gherkin, validateReview, manifest } = require('../src');
-const { unionCrop16x9 } = require('../src/capture/geometry');
 const { buildFfmpegArgs, validateComposition } = require('../src/compose/ffmpeg');
+const { unionCrop16x9 } = require('../src/capture/geometry');
+const { validate, canon, gherkin, validateReview, manifest, outputRoot, resolveRun } = require('../src');
 const { captureComparison } = require('../src/capture/comparison');
 const { captureLegacy } = require('../src/capture/legacy');
 const { createMain, captureStatus } = require('../src/cli/main');
@@ -14,61 +14,35 @@ const recipe = require('../references/recipe-example.json');
 const root = path.join(__dirname, '..');
 const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
 const primeReference = path.join(root, 'references', 'prime-playwright.py');
+const comparisonSource = path.join(root, 'src', 'capture', 'comparison.js');
 const cli = args => cp.spawnSync('node', ['bin/demo', ...args], { cwd: root, encoding: 'utf8' });
-const removeRun = id => fs.rmSync(path.join(root, '.tmp', 'demo', id), { recursive: true, force: true });
+const testTicket = id => `demo-test-${id}`;
+const removeRun = (ticket, id) => fs.rmSync(path.join('/tmp', 'demo', ticket, id), { recursive: true, force: true });
 const unsafeRelativePaths = ['../out.mp4', String.raw`..\out.mp4`, String.raw`folder\out.mp4`, '//server/share/out.mp4', '/tmp/out.mp4', 'http://evil.test/out.mp4', 'bad\0name.mp4'];
 
-for (const route of ['//evil.test/path', String.raw`/\evil.test/path`, String.raw`\\evil.test/path`]) {
-  test(`off-origin route ${JSON.stringify(route)} is rejected before navigation`, async () => {
-    const unsafeStep = structuredClone(recipe);
-    unsafeStep.requirements[0].steps[0].url = route;
-    assert.equal(validate(unsafeStep).ok, false);
 
-    const unsafeShot = structuredClone(recipe);
-    unsafeShot.comparison.shots[0].route = route;
-    assert.equal(validate(unsafeShot).ok, false);
-
-    const changed = structuredClone(recipe);
-    changed.requirements[0].steps[0].url = route;
-    changed.comparison.shots[0].route = route;
-    assert.equal(validateReview(gherkin(changed), changed).ok, false);
-
-    const navigated = [];
-    const page = {
-      clock: { install: async () => {} },
-      goto: async url => navigated.push(url),
-    };
-    const browser = {
-      newContext: async () => ({ newPage: async () => page, close: async () => {} }),
-      close: async () => {},
-    };
-    await assert.rejects(
-      captureComparison(changed, path.join(root, '.tmp', 'demo', `origin-lock-${route.includes('evil') ? 'evil' : 'backslash'}-${route.length}`), { playwright: { chromium: { launch: async () => browser } } }),
-      /same-origin relative path/,
-    );
-    assert.deepEqual(navigated, []);
-  });
-}
-test('outputs root rejects lookalike prefixes outside the demo root', () => {
+test('outputs root rejects lookalikes, wrong-ticket paths, traversal, and expected-root symlink escapes', () => {
   const changed = structuredClone(recipe);
-  changed.outputs.root = '/tmp/not-demo/.tmp/demo-exfil';
-  assert.equal(validate(changed).ok, false);
-});
-test('outputs root rejects symlinks that escape the demo root', () => {
-  const demoRoot = path.join(root, '.tmp', 'demo');
-  const outside = path.join(root, '.tmp', 'demo-outside-basic');
-  const link = path.join(demoRoot, 'escape-basic');
-  fs.mkdirSync(outside, { recursive: true });
-  fs.mkdirSync(demoRoot, { recursive: true });
-  try {
-    fs.symlinkSync(outside, link);
-    const changed = structuredClone(recipe);
-    changed.outputs.root = path.relative(root, path.join(link, 'captures'));
-    assert.equal(validate(changed).ok, false);
-  } finally {
-    fs.rmSync(link, { force: true });
-    fs.rmSync(outside, { recursive: true, force: true });
+  changed.source.changeId = testTicket(`output-symlink-${Date.now()}`);
+  const expected = outputRoot(changed);
+  for (const wrong of ['/tmp/not-demo/nested/exfil', '/tmp/demo/another-ticket', '/tmp/demo/../demo-escape']) {
+    changed.outputs = { root: wrong };
+    assert.ok(validate(changed).errors.includes('outputs.root: must equal /tmp/demo/<sanitized source.changeId>'));
   }
+  const outside = fs.mkdtempSync(path.join(require('node:os').tmpdir(), `demo-outside-${Date.now()}-`));
+  fs.mkdirSync('/tmp/demo', { recursive: true });
+  try {
+    fs.symlinkSync(outside, expected);
+    assert.ok(validate(changed).errors.includes('outputs.root: must equal /tmp/demo/<sanitized source.changeId>'));
+    assert.throws(() => resolveRun(`20261112000000-${Date.now().toString().slice(-6)}`, changed), /run path escapes demo output root/);
+  } finally { fs.rmSync(expected, { force: true }); fs.rmSync(outside, { recursive: true, force: true }); }
+});
+test('dot-segment ticket identities are safely routed to unticketed output', () => {
+  const changed = structuredClone(recipe);
+  changed.source.changeId = '..';
+  assert.equal(outputRoot(changed), '/tmp/demo/unticketed');
+  changed.source.changeId = '.';
+  assert.equal(outputRoot(changed), '/tmp/demo/unticketed');
 });
 test('viewport and requirement identifiers reject path traversal characters', () => {
   for (const mutate of [
@@ -94,4 +68,3 @@ test('requiring runtime does not print CLI help', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, '');
 });
-

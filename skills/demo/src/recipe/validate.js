@@ -1,9 +1,11 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {validateComparison,resolveSameOriginUrl}=require('../comparison/validate');
-
 const ROOT=path.resolve(__dirname,'../..');
-const DEMO_ROOT=path.resolve(ROOT,'.tmp','demo');
+const DEMO_ROOT='/tmp/demo';
+function ticketId(recipe){const id=String(recipe?.source?.changeId||'unticketed').replace(/[^A-Za-z0-9._-]/g,'-').replace(/^-+|-+$/g,'')||'unticketed';return id==='.'||id==='..'?'unticketed':id}
+function outputRoot(recipe){return path.join(DEMO_ROOT,ticketId(recipe))}
+
 const ACTIONS=new Set(['navigate','click','fill','select','wait-for','screenshot','assert-visible','assert-text','assert-url']);
 const SAFE_ID=/^[A-Za-z0-9._-]+$/;
 
@@ -63,6 +65,30 @@ function validate(recipe){
   for(const phase of ['before','after'])validateTarget(recipe?.comparison?.targets?.[phase],`comparison.targets.${phase}`,errors);
   if(!recipe||recipe.schemaVersion!=='1')errors.push('schemaVersion: must be "1"');
   if(!Array.isArray(recipe?.requirements)||!recipe.requirements.length)errors.push('requirements: must be non-empty');
+  if(recipe?.presentation!==undefined){
+    const presentation=recipe.presentation;
+    if(!presentation||typeof presentation!=='object'||Array.isArray(presentation))errors.push('presentation: must be an object');
+    else for(const phase of ['intro','outro']){
+      const value=presentation[phase];
+      if(!value||typeof value!=='object'||Array.isArray(value)){errors.push(`presentation.${phase}: must be an object`);continue}
+      if(typeof value.text!=='string'||!value.text.trim())errors.push(`presentation.${phase}.text: must be a non-empty string`);
+      if(!Number.isInteger(value.durationMs)||value.durationMs<=0)errors.push(`presentation.${phase}.durationMs: must be a positive integer`);
+    }
+  }
+  if(recipe?.presentation!==undefined&&recipe.presentation&&typeof recipe.presentation==='object'&&!Array.isArray(recipe.presentation)){
+    for(const key of Object.keys(recipe.presentation))if(!['intro','outro'].includes(key))errors.push(`presentation.${key}: unsupported`);
+  }
+  const validateCallout=(callout,field)=>{
+    if(!callout||typeof callout!=='object'||Array.isArray(callout)){errors.push(`${field}: must be an object`);return}
+    for(const key of ['selector','text'])if(typeof callout[key]!=='string'||!callout[key].trim())errors.push(`${field}.${key}: must be a non-empty string`);
+    if(!Number.isInteger(callout.durationMs)||callout.durationMs<=0)errors.push(`${field}.durationMs: must be a positive integer`);
+    const hasPrevious=callout.previousBehavior!==undefined,hasEvidence=callout.evidence!==undefined;
+    if(hasPrevious!==hasEvidence)errors.push(`${field}.previousBehavior/evidence: must be provided together`);
+    for(const key of ['previousBehavior','evidence'])if(callout[key]!==undefined&&(typeof callout[key]!=='string'||!callout[key].trim()))errors.push(`${field}.${key}: must be a non-empty string`);
+  };
+  (recipe?.requirements||[]).forEach((requirement,index)=>(requirement.steps||[]).forEach((step,stepIndex)=>{
+    if(step.callout!==undefined)validateCallout(step.callout,`requirements[${index}].steps[${stepIndex}].callout`);
+  }));
   (recipe?.requirements||[]).forEach((requirement,index)=>{
     if(typeof requirement.id!=='string'||!SAFE_ID.test(requirement.id))errors.push(`requirements[${index}].id: must match ^[A-Za-z0-9._-]+$`);
     if(!Array.isArray(requirement.steps)||!requirement.steps.length)errors.push(`requirements[${index}].steps: required`);
@@ -102,11 +128,12 @@ function validate(recipe){
   if(recipe?.target?.command&&(!Array.isArray(recipe.target.command)||!recipe.target.command.length||recipe.target.command.some(item=>typeof item!=='string'||!item)))errors.push('target.command: must be a non-empty string array');
   if(recipe?.target?.command&&!resolveSameOriginUrl(targetHref,targetHref))errors.push('target: command requires an explicit http(s) url or healthUrl');
   if(recipe?.target?.baseUrl!==undefined)errors.push('target.baseUrl: unsupported; use url or healthUrl as the canonical origin');
-  if(recipe?.outputs?.root&&!isContained(DEMO_ROOT,path.resolve(ROOT,recipe.outputs.root)))errors.push('outputs.root: must be under .tmp/demo');
+  const expected=outputRoot(recipe);
+  if((recipe?.outputs?.root!==undefined&&(typeof recipe.outputs.root!=='string'||path.resolve(recipe.outputs.root)!==expected))||resolvedRealPath(DEMO_ROOT)!==path.join(fs.realpathSync.native(path.dirname(DEMO_ROOT)),'demo')||!isContained(DEMO_ROOT,expected)||resolvedRealPath(expected)!==path.join(path.join(fs.realpathSync.native(path.dirname(DEMO_ROOT)),'demo'),ticketId(recipe)))errors.push('outputs.root: must equal /tmp/demo/<sanitized source.changeId>');
   if(recipe?.redaction?.onFailure&&!['block','warn'].includes(recipe.redaction.onFailure))errors.push('redaction.onFailure: invalid');
   const comparison=validateComparison(recipe?.comparison);
   if(!comparison.ok)errors.push(`comparison: ${comparison.error||comparison.code}`);
   return {ok:!errors.length,errors,viewports};
 }
 
-module.exports={validate,isAllowedNavigationUrl,isContained};
+module.exports={validate,isAllowedNavigationUrl,isContained,outputRoot,ticketId};

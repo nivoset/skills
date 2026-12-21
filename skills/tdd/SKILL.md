@@ -33,6 +33,8 @@ inventory -> red -> red-verifier -> green -> reviewer -> refactor -> close
 
 ## Parent-owned inventory
 
+When a canonical `.feature-tdd/` planning handoff is supplied or present in the workspace, use its relevant scenario IDs, execution order, and traceability as source inputs for the behavior inventory. Confirm paths and IDs resolve before relying on them; the current ticket and user-authorized scope remain authoritative. If no valid handoff exists, inspect the ticket, prompt, acceptance criteria, repository behavior, existing tests, and available verification commands locally. Select the next smallest unmet behavior and plan the narrowest verification step that can prove it before dispatching the red lane. Record the behavior, source, exact test or command, expected evidence, and why this is the next step in the parent-owned inventory. Do not require a separate planning skill for this fallback. The TDD skill can consume `.feature-tdd/` planning artifacts but does not create or maintain them. Never stage or commit `.feature-tdd/` contents.
+
 Create one row per independently testable behavior before the first red test. Keep it in the parent work log or handoff, not a new repository file unless explicitly authorized.
 
 | Field | Required value |

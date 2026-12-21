@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
-const { validate, canon, gherkin, validateReview, manifest } = require('../src');
-const { unionCrop16x9 } = require('../src/capture/geometry');
 const { buildFfmpegArgs, validateComposition } = require('../src/compose/ffmpeg');
+const { unionCrop16x9 } = require('../src/capture/geometry');
+const { validate, canon, gherkin, validateReview, manifest, outputRoot, resolveRun } = require('../src');
 const { captureComparison } = require('../src/capture/comparison');
 const { captureLegacy } = require('../src/capture/legacy');
 const { createMain, captureStatus } = require('../src/cli/main');
@@ -14,9 +14,12 @@ const recipe = require('../references/recipe-example.json');
 const root = path.join(__dirname, '..');
 const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
 const primeReference = path.join(root, 'references', 'prime-playwright.py');
+const comparisonSource = path.join(root, 'src', 'capture', 'comparison.js');
 const cli = args => cp.spawnSync('node', ['bin/demo', ...args], { cwd: root, encoding: 'utf8' });
-const removeRun = id => fs.rmSync(path.join(root, '.tmp', 'demo', id), { recursive: true, force: true });
+const testTicket = id => `demo-test-${id}`;
+const removeRun = (ticket, id) => fs.rmSync(path.join('/tmp', 'demo', ticket, id), { recursive: true, force: true });
 const unsafeRelativePaths = ['../out.mp4', String.raw`..\out.mp4`, String.raw`folder\out.mp4`, '//server/share/out.mp4', '/tmp/out.mp4', 'http://evil.test/out.mp4', 'bad\0name.mp4'];
+
 
 test('recording closes each shot context before saving video', async () => {
   const actions = [], contexts = [];
@@ -44,9 +47,8 @@ test('recording closes each shot context before saving video', async () => {
   const changed = structuredClone(recipe);
   changed.comparison.composition.enabled = false;
   changed.comparison.shots[1].action = 'click';
-  const dir = path.join(root, '.tmp', 'demo', 'lifecycle-basic');
+  const dir = path.join('/tmp','demo',testTicket(`lifecycle-${Date.now()}`),`run-${Date.now()}`);
   fs.mkdirSync(dir, { recursive: true });
-  try {
   await captureComparison(changed, dir, { playwright: { chromium: { launch: async () => browser } } });
   assert.equal(contexts.filter(item => item.options.recordVideo).length, recipe.comparison.shots.length);
   assert.equal(actions.filter(item => item === 'save').length, recipe.comparison.shots.length);
@@ -61,23 +63,23 @@ test('recording closes each shot context before saving video', async () => {
   for (const [index, action] of actions.entries()) {
     if (action === 'boundingBox') assert.equal(actions[index - 1], 'waitFor');
   }
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 test('manifest refuses SUCCESS when a requirement lacks pass evidence', () => {
-  const dir = path.join(root, '.tmp', 'demo', 'manifest-basic');
+  const dir = path.join('/tmp','demo',testTicket(`manifest-${Date.now()}`),`run-${Date.now()}`);
   fs.mkdirSync(dir, { recursive: true });
-  try { assert.throws(() => manifest(dir, recipe, { events: [], overlays: [] }, 'SUCCESS'), /without pass evidence/); }
-  finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  assert.throws(() => manifest(dir, recipe, { events: [], overlays: [] }, 'SUCCESS'), /without pass evidence/);
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 test('manifest refuses SUCCESS when requirement evidence is only skipped or missing an outcome', () => {
   for (const event of [
     { requirementId: 'REQ-1', stepId: 'step-1', outcome: 'skipped' },
     { requirementId: 'REQ-1', stepId: 'step-1' },
   ]) {
-    const dir = path.join(root, '.tmp', 'demo', `manifest-outcome-${event.outcome || 'missing'}-basic`);
+    const dir = path.join('/tmp','demo',testTicket(`manifest-outcome-${Date.now()}-${event.outcome || 'missing'}`),`run-${Date.now()}`);
     fs.mkdirSync(dir, { recursive: true });
-    try { assert.throws(() => manifest(dir, recipe, { events: [event], overlays: [] }, 'SUCCESS'), /without pass evidence/); }
-    finally { fs.rmSync(dir, { recursive: true, force: true }); }
+    assert.throws(() => manifest(dir, recipe, { events: [event], overlays: [] }, 'SUCCESS'), /without pass evidence/);
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 test('CLI reports SUCCESS only when every requirement has pass evidence', () => {
@@ -114,14 +116,11 @@ test('legacy capture rejects unsafe navigation before goto', async () => {
         newContext: async () => ({ newPage: async () => page, close: async () => {} }),
         close: async () => {},
       };
-      const run = path.join(root, '.tmp', 'demo', `legacy-origin-${action}-${url.length}`);
-      try {
-        const result = await captureLegacy(changed, run, [{ name: 'standard', width: 1440, height: 900 }], {
-          playwright: { chromium: { launch: async () => browser } },
-        });
-        assert.equal(result.events[0].outcome, 'fail');
-        assert.deepEqual(navigated, []);
-      } finally { fs.rmSync(run, { recursive: true, force: true }); }
+      const result = await captureLegacy(changed, path.join('/tmp','demo',testTicket(`legacy-origin-${Date.now()}`),`run-${Date.now()}`), [{ name: 'standard', width: 1440, height: 900 }], {
+        playwright: { chromium: { launch: async () => browser } },
+      });
+      assert.equal(result.events[0].outcome, 'fail');
+      assert.deepEqual(navigated, []);
     }
   }
 });
@@ -143,18 +142,15 @@ test('legacy command targets use argv execution without a shell', async () => {
     newContext: async () => ({ newPage: async () => page, close: async () => {} }),
     close: async () => {},
   };
-  const run = path.join(root, '.tmp', 'demo', 'legacy-argv-basic');
-  try {
-    await captureLegacy(changed, run, [{ name: 'standard', width: 1440, height: 900 }], {
-      childProcess,
-      fetch: async () => ({ ok: true }),
-      playwright: { chromium: { launch: async () => browser } },
-    });
-    assert.equal(calls.length, 1);
-    assert.equal(calls[0][0], '/usr/bin/true');
-    assert.deepEqual(calls[0][1], []);
-    assert.notEqual(calls[0][2].shell, true);
-  } finally { fs.rmSync(run, { recursive: true, force: true }); }
+  await captureLegacy(changed, path.join('/tmp','demo',testTicket(`legacy-argv-${Date.now()}`),`run-${Date.now()}`), [{ name: 'standard', width: 1440, height: 900 }], {
+    childProcess,
+    fetch: async () => ({ ok: true }),
+    playwright: { chromium: { launch: async () => browser } },
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], '/usr/bin/true');
+  assert.deepEqual(calls[0][1], []);
+  assert.notEqual(calls[0][2].shell, true);
 });
 test('legacy command capture validates, probes, and navigates with one canonical origin', async () => {
   const changed = structuredClone(recipe);
@@ -179,17 +175,14 @@ test('legacy command capture validates, probes, and navigates with one canonical
     newContext: async () => ({ newPage: async () => page, close: async () => {} }),
     close: async () => {},
   };
-  const run = path.join(root, '.tmp', 'demo', 'legacy-canonical-origin-basic');
-  try {
-    await captureLegacy(changed, run, [{ name: 'standard', width: 1440, height: 900 }], {
-      childProcess: { execFile: () => ({ kill: () => {} }) },
-      fetch: async value => { probes.push(value); return { ok: true }; },
-      playwright: { chromium: { launch: async () => browser } },
-    });
-    assert.deepEqual(probes, [changed.target.healthUrl]);
-    assert.deepEqual(navigated, ['http://127.0.0.1:3100/dashboard']);
-    assert.equal(new URL(navigated[0]).origin, new URL(changed.target.url).origin);
-  } finally { fs.rmSync(run, { recursive: true, force: true }); }
+  await captureLegacy(changed, path.join('/tmp','demo',testTicket(`legacy-canonical-origin-${Date.now()}`),`run-${Date.now()}`), [{ name: 'standard', width: 1440, height: 900 }], {
+    childProcess: { execFile: () => ({ kill: () => {} }) },
+    fetch: async value => { probes.push(value); return { ok: true }; },
+    playwright: { chromium: { launch: async () => browser } },
+  });
+  assert.deepEqual(probes, [changed.target.healthUrl]);
+  assert.deepEqual(navigated, ['http://127.0.0.1:3100/dashboard']);
+  assert.equal(new URL(navigated[0]).origin, new URL(changed.target.url).origin);
 });
 test('legacy screenshot paths remain inside the run directory', async () => {
   const changed = structuredClone(recipe);
@@ -197,7 +190,7 @@ test('legacy screenshot paths remain inside the run directory', async () => {
   changed.viewports = [{ name: '../escape', width: 1440, height: 900 }];
   changed.requirements[0].steps = [{ id: 'step-1', action: 'screenshot' }];
   assert.equal(validate(changed).ok, false);
-  const run = path.join(root, '.tmp', 'demo', 'legacy-shot-basic');
+  const run = path.join('/tmp','demo',testTicket(`legacy-shot-${Date.now()}`),`run-${Date.now()}`);
   const outside = path.join(path.dirname(run), 'escape-REQ-1-step-1.png');
   fs.mkdirSync(run, { recursive: true });
   const page = {
@@ -209,16 +202,13 @@ test('legacy screenshot paths remain inside the run directory', async () => {
     newContext: async () => ({ newPage: async () => page, close: async () => {} }),
     close: async () => {},
   };
-  try {
-    await captureLegacy(changed, run, changed.viewports, {
-      playwright: { chromium: { launch: async () => browser } },
-    });
-    assert.equal(fs.existsSync(outside), false);
-    assert.equal(fs.existsSync(path.join(run, 'escape-REQ-1-step-1.png')), true);
-  } finally {
-    fs.rmSync(run, { recursive: true, force: true });
-    fs.rmSync(outside, { force: true });
-  }
+  await captureLegacy(changed, run, changed.viewports, {
+    playwright: { chromium: { launch: async () => browser } },
+  });
+  assert.equal(fs.existsSync(outside), false);
+  assert.equal(fs.existsSync(path.join(run, 'escape-REQ-1-step-1.png')), true);
+  fs.rmSync(run, { recursive: true, force: true });
+  fs.rmSync(outside, { force: true });
 });
 test('legacy wait-for uses a locator condition instead of a timeout', async () => {
   const changed = structuredClone(recipe);
@@ -234,12 +224,9 @@ test('legacy wait-for uses a locator condition instead of a timeout', async () =
     newContext: async () => ({ newPage: async () => page, close: async () => {} }),
     close: async () => {},
   };
-  const run = path.join(root, '.tmp', 'demo', 'legacy-wait-basic');
-  try {
-    const result = await captureLegacy(changed, run, changed.viewports, {
-      playwright: { chromium: { launch: async () => browser } },
-    });
-    assert.equal(result.events[0].outcome, 'pass');
-    assert.deepEqual(waits, [['#ready', { state: 'visible' }]]);
-  } finally { fs.rmSync(run, { recursive: true, force: true }); }
+  const result = await captureLegacy(changed, path.join('/tmp','demo',testTicket(`legacy-wait-${Date.now()}`),`run-${Date.now()}`), changed.viewports, {
+    playwright: { chromium: { launch: async () => browser } },
+  });
+  assert.equal(result.events[0].outcome, 'pass');
+  assert.deepEqual(waits, [['#ready', { state: 'visible' }]]);
 });

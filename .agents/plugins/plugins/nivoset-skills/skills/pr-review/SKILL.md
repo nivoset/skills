@@ -1,13 +1,13 @@
 ---
 name: pr-review
-description: Use when reviewing the active or named branch against a target branch, drafting GitHub review comments, verifying findings locally, or coordinating focused reviewer subagents.
+description: Use when reviewing a pull request or branch against a target, including bug bashes, a scoped Vette risk review, test quality and duplication checks, validated findings, and criticality-ranked comments.
 ---
 
 # PR Review
 
 ## Purpose
 
-Review the active or named branch against a target branch through bounded, evidence-first subagents. The parent agent coordinates scope, calls `vette` when risk-review lanes overlap, dispatches `thermo-nuclear-code-quality-review` in a separate subagent lane when that skill is available, verifies findings locally, drafts or posts GitHub review comments when appropriate, and removes or stashes only temporary verification artifacts it created.
+Review the source branch against a target branch with bounded, evidence-first lanes. Every PR review includes a Vette risk pass scoped to the diff, a test-quality and duplication pass, local validation of candidate findings, de-duplication, and criticality ranking. Keep `vette` as a standalone workflow for broader plan, codebase, or feature-area reviews that are not PR-scoped.
 
 ## When to Use
 
@@ -16,6 +16,7 @@ Review the active or named branch against a target branch through bounded, evide
 - Use when the target branch is named, or when the default target should be inferred as `dev` or `develop`.
 - Use when a review is broad enough to benefit from separate focused agents.
 - Use when findings must be locally verified before comments are drafted or posted.
+- Use when the user asks for a bug bash or test-backed PR review; this is a deeper verification mode within this skill.
 - Do not use for implementation work after the review; hand verified repair prompts to a coding workflow instead.
 
 ## Core Rules
@@ -26,15 +27,18 @@ Review the active or named branch against a target branch through bounded, evide
 - Prefer `git merge-base <target> <source>` plus diff/log inspection from the merge base so the review covers only source-branch changes.
 - Use multiple subagents for non-trivial reviews. Give each subagent one bounded scope.
 - Prefer lane-based subagents for cross-cutting risks; use file-based subagents when files are independent or the PR is large.
-- Call `vette` as a review lane when the branch review overlaps likely defects, missed requirements, weak tests, security gaps, data risks, UX mismatches, observability gaps, or maintainability risks.
-- At intake, check whether the `thermo-nuclear-code-quality-review` skill is available in the current environment. If available, dispatch it in a separate read-only subagent lane scoped to the source-vs-target diff and require file/line-ready PR comments for accepted findings. If unavailable, continue the PR review and note that the skill was unavailable.
+- Always run a `vette` risk pass over changed behavior and directly connected paths. Use only the Vette lanes relevant to the diff; do not expand to a whole-repository review unless requested.
+- Inspect changed and nearby tests for duplicate behavior coverage, weak assertions, mock dishonesty, misleading names, and missing cases. Treat duplication as a finding only when redundant tests add maintenance cost, conflict, or obscure coverage.
+- Validate every reported finding locally with the narrowest decisive evidence available. A finding is validated by a focused test or command, a decisive static proof, or a direct mismatch with a cited requirement or contract. Keep unverified leads separate from findings.
+- De-duplicate across lanes by underlying cause. Combine evidence and reviewer attribution for duplicates; keep separate findings when impact or repair differs.
+- Assign criticality only after validation, using `Critical`, `High`, `Medium`, or `Low` based on user and business impact. Record confidence separately. Do not label an unverified lead with finding criticality.
 - Keep subagents read-only by default. Subagents are writable only in an isolated worktree or when the parent serializes the write.
 - Any writable subagent gets exactly one writable path scope and returns an artifact manifest listing every file it created or changed.
 - Do not let two active agents share mutable state: databases, ports, caches, browser profiles, fixtures, or write scopes.
 - Do not post externally visible GitHub comments unless the user asked you to post them or approves the final drafts.
-- Every actionable finding must have local evidence: a failing focused test, reproduced command, static proof from code/contracts, or documented reason verification is impossible.
+- Every actionable finding must have local evidence: a passing/failing focused test or reproduced command, decisive static proof from code/contracts, or a documented verification limit. Report exact commands and results.
 - Apply the `naming` skill to test names: describe expected user behavior, not implementation details or vague assertions.
-- Clean up after verification. Remove temporary tests/files, or stash only your own verification changes with an explicit message. Never stash or remove unrelated user changes.
+- Do not edit production code. By default, use existing tests, commands, and static proof without creating files. In the user's explicitly requested test-backed or bug-bash mode, create a minimal temporary regression test only when it materially improves proof, isolate it, verify it fails for the expected reason, capture the exact test and command, then remove it. Never stage or commit review tests or stash/remove unrelated user changes.
 
 ## Workflow
 
@@ -47,8 +51,8 @@ Review the active or named branch against a target branch through bounded, evide
 5. If the worktree is dirty before checkout, do not stash, reset, or overwrite it. Prefer a new git worktree for the source branch. If a worktree is not possible, ask before changing branches.
 6. Fetch and check out the source branch if needed.
 7. Compute the merge base and inspect `target...source` diff, changed files, and branch-only commits.
-8. Read PR description when available, changed files, nearby tests, schemas, and contracts.
-9. Check available skills for `thermo-nuclear-code-quality-review`. Load it if present; record unavailable if not present.
+8. Gather the stated requirements from the PR title/body, linked issue or ticket, branch context, local acceptance criteria, schemas, contracts, and product documentation when available. Record conflicting intent as an open question, not a defect.
+9. Read changed files and nearby tests, schemas, and contracts.
 10. Start a cleanup ledger for any temporary artifact: path, baseline status, owning agent, creation time, and intended cleanup action. Store temporary artifacts under the repository's git-ignored `.tmp/` directory (create it when needed); use another git-ignored temporary directory or a global system temp directory such as `/tmp`; never use a repository path that could appear in Git status or be accidentally committed.
 11. Run the smallest baseline check that establishes the branch is reviewable.
 
@@ -66,8 +70,8 @@ Default lanes:
 - Tests, test names, mock honesty, and coverage gaps
 - Frontend state, UX, accessibility, and performance when applicable
 - Maintainability and architecture fit
-- `vette` risk sweep when the requested review overlaps product or engineering risk review
-- `thermo-nuclear-code-quality-review` maintainability sweep in its own subagent lane when the skill is available
+- `vette` risk sweep on every PR, restricted to changed behavior and connected paths
+- Test quality and duplication review on changed tests and directly related existing tests
 
 File-based slicing is acceptable when:
 
@@ -75,9 +79,7 @@ File-based slicing is acceptable when:
 - the change is too large for one lane to inspect well,
 - or verification can be isolated per file without shared fixtures.
 
-When calling `vette`, scope it to the source-vs-target diff and ask it to return only findings relevant to changed behavior. Do not let `vette` expand into a whole-repo review unless the user explicitly asked for that.
-
-When dispatching `thermo-nuclear-code-quality-review`, use a separate subagent from the other review lanes and scope it to maintainability risks introduced or worsened by the source-vs-target diff. Ask it to return only evidence-backed findings that meet the PR review comment contract, including the exact changed file and line for each comment. Accepted thermo-nuclear findings should be converted into PR review comments on those file/line locations; do not let the lane become a whole-repo style audit unless the user explicitly asked for that.
+The Vette pass is mandatory and read-only. Use the Vette skill and its applicable review briefs, scoped to the source-vs-target diff and directly connected paths; return only findings relevant to changed behavior. Do not let it expand into a whole-repository review unless requested. Parent Verification below owns validation and temporary tests.
 
 ### 3. Dispatch Subagents
 
@@ -89,7 +91,7 @@ Each subagent prompt must include:
 - Whether the agent is read-only or may create one temporary verification test.
 - Isolation constraints: no shared ports, DBs, caches, browser state, or overlapping write scope.
 - Output contract: findings only if evidence-backed; include file/line, failure mode, user impact, verification command/result, and suggested fix boundary.
-- For `thermo-nuclear-code-quality-review`, output candidate PR comments keyed to exact changed file/line locations so the parent can post them on the PR.
+- Return candidate findings separately from validated findings. Include exact changed file/line, impact, evidence, test or static verification, confidence, and the smallest repair boundary.
 - Suggested test names only when the finding needs a new or renamed test. If no test is appropriate, state the verification method instead.
 
 Subagents must not post GitHub comments. They return candidate findings to the parent.
@@ -101,9 +103,11 @@ For each candidate finding:
 1. Re-read the relevant code path yourself.
 2. Confirm it is in source-vs-target branch scope.
 3. Verify locally with the narrowest command or static proof.
-4. For defect claims, prefer a focused temporary test that fails for the right reason.
-5. Reject findings that are speculative, duplicate, outside scope, or not user-impacting.
-6. Record exact commands and results.
+4. Use existing focused tests and checks first. In explicit test-backed or bug-bash mode, create a minimal temporary regression test for a high-impact defect when it materially improves proof; verify the failure is for the expected reason and remove the test afterward.
+5. Reject findings that are speculative, duplicate, outside scope, or not user-impacting. Keep material but unverified leads separate and do not assign them finding criticality.
+6. Merge duplicate findings by root cause while retaining all supporting evidence and reviewer attribution.
+7. For each validated finding, assign criticality based on business/user impact: `Critical`, `High`, `Medium`, or `Low`. Record confidence separately; do not lower criticality merely because a high-impact finding has limited confidence—instead label the uncertainty and state what verification is missing.
+8. Record exact commands and results.
 
 ### 5. Comment Preparation
 
@@ -112,6 +116,8 @@ Use [comment-contract.md](references/comment-contract.md) for review comment for
 Every actionable comment must include:
 
 - priority: blocker, suggestion, nit, or strong test callout,
+- criticality: Critical, High, Medium, or Low, assigned only to a validated finding,
+- confidence: confirmed, high confidence, likely, or needs external research,
 - concrete user-visible failure or maintenance risk,
 - exact code location or changed hunk,
 - local verification evidence,
@@ -142,7 +148,9 @@ Return:
 
 - review status: request changes, comment only, approve, or needs clarification,
 - exact commands run and results,
-- whether `thermo-nuclear-code-quality-review` was available and used,
+- findings grouped by criticality, with confidence kept separate,
+- test duplication and coverage review notes,
+- any material unverified leads, clearly separated from validated findings,
 - comments drafted or posted,
 - rejected candidate findings and why, if relevant,
 - cleanup result, including whether artifacts were removed or stashed.
@@ -151,3 +159,4 @@ Return:
 
 - [review-lanes.md](references/review-lanes.md): lane checklist and subagent assignment guidance.
 - [comment-contract.md](references/comment-contract.md): GitHub review comment templates and suggestion formats.
+- [verified-test-comment.md](references/verified-test-comment.md): format for a finding proven with an authorized temporary regression test.

@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
-const { validate, canon, gherkin, validateReview, manifest } = require('../src');
-const { unionCrop16x9 } = require('../src/capture/geometry');
 const { buildFfmpegArgs, validateComposition } = require('../src/compose/ffmpeg');
+const { unionCrop16x9 } = require('../src/capture/geometry');
+const { validate, canon, gherkin, validateReview, manifest, outputRoot, resolveRun } = require('../src');
 const { captureComparison } = require('../src/capture/comparison');
 const { captureLegacy } = require('../src/capture/legacy');
 const { createMain, captureStatus } = require('../src/cli/main');
@@ -14,9 +14,12 @@ const recipe = require('../references/recipe-example.json');
 const root = path.join(__dirname, '..');
 const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
 const primeReference = path.join(root, 'references', 'prime-playwright.py');
+const comparisonSource = path.join(root, 'src', 'capture', 'comparison.js');
 const cli = args => cp.spawnSync('node', ['bin/demo', ...args], { cwd: root, encoding: 'utf8' });
-const removeRun = id => fs.rmSync(path.join(root, '.tmp', 'demo', id), { recursive: true, force: true });
+const testTicket = id => `demo-test-${id}`;
+const removeRun = (ticket, id) => fs.rmSync(path.join('/tmp', 'demo', ticket, id), { recursive: true, force: true });
 const unsafeRelativePaths = ['../out.mp4', String.raw`..\out.mp4`, String.raw`folder\out.mp4`, '//server/share/out.mp4', '/tmp/out.mp4', 'http://evil.test/out.mp4', 'bad\0name.mp4'];
+
 
 test('union crop is stable, padded, 16:9, and clamped to viewport', () => {
   const crop = unionCrop16x9({ x: 100, y: 100, width: 200, height: 100 }, { x: 140, y: 90, width: 260, height: 160 }, { width: 1440, height: 900 }, 32);
@@ -78,9 +81,8 @@ test('contact sheet crops both inputs and joins equal 16:9 stills', () => {
   assert.match(args, /hstack=inputs=2/);
 });
 test('generated contact-sheet ffmpeg args execute', () => {
-  const dir = path.join(root, '.tmp', 'demo', 'ffmpeg-sheet-basic');
+  const dir = path.join('/tmp','demo',testTicket(`ffmpeg-sheet-${Date.now()}`),`run-${Date.now()}`);
   fs.mkdirSync(dir, { recursive: true });
-  try {
   for (const [name, color] of [['before.mp4', 'red'], ['after.mp4', 'blue']]) {
     const made = cp.spawnSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', `color=c=${color}:s=640x360:r=30`, '-t', '1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-y', name], { cwd: dir, encoding: 'utf8' });
     assert.equal(made.status, 0, made.stderr);
@@ -91,12 +93,11 @@ test('generated contact-sheet ffmpeg args execute', () => {
   ] });
   const result = cp.spawnSync('ffmpeg', ['-loglevel', 'error', ...args.contactSheet], { cwd: dir, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 test('generated ffmpeg args execute push-in and concat', () => {
-  const dir = path.join(root, '.tmp', 'demo', 'ffmpeg-probe-basic');
+  const dir = path.join('/tmp','demo',testTicket(`ffmpeg-probe-${Date.now()}`),`run-${Date.now()}`);
   fs.mkdirSync(dir, { recursive: true });
-  try {
   for (const [name, color] of [['before.mp4', 'red'], ['after.mp4', 'blue']]) {
     const made = cp.spawnSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', `color=c=${color}:s=640x360:r=30`, '-t', '1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-y', name], { cwd: dir, encoding: 'utf8' });
     assert.equal(made.status, 0, made.stderr);
@@ -107,5 +108,5 @@ test('generated ffmpeg args execute push-in and concat', () => {
   ] });
   const result = cp.spawnSync('ffmpeg', ['-loglevel', 'error', ...args.video], { cwd: dir, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  fs.rmSync(dir, { recursive: true, force: true });
 });

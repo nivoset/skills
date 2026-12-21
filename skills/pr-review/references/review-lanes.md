@@ -42,6 +42,8 @@ Use these lanes to keep reviewer agents focused. Assign only the lanes relevant 
 - Ensure tests prove user-visible behavior, persisted state, emitted events, rendered output, or API contracts.
 - Flag assertions that only prove mocks, implementation calls, snapshots, truthiness, or absence of thrown errors.
 - Check that test names describe expected user behavior and match setup/action/assertions.
+- Compare changed tests with nearby existing tests for duplicate coverage. Flag duplication when it adds maintenance cost, creates conflicting expectations, or obscures which behavior is protected; do not treat similar names alone as a defect.
+- Note missing distinct behaviors separately from duplicated coverage so a fix does not remove the only useful regression guard.
 - Prefer suggested names such as `customers_cannot_submit_the_same_order_twice_during_concurrent_checkout`.
 - Verify mocks do not remove the risk being tested.
 
@@ -69,7 +71,10 @@ Each lane agent returns findings in this shape:
 ## Commands
 - `[command]` -> `[result]`
 
-## Findings
+## Candidate Findings
+- Validation status: validated | unverified
+- Criticality: Critical | High | Medium | Low (validated findings only)
+- Confidence: Confirmed | High confidence | Likely | Needs external research | Speculative
 - Priority: Blocker | Suggestion | Nit | Strong test
 - Location: `[file:line or changed hunk]`
 - Evidence: `[code path, command result, failing assertion, or static proof]`
@@ -78,6 +83,12 @@ Each lane agent returns findings in this shape:
 - Verification method: `[command, static proof, or reason no test is appropriate]`
 - Suggested fix boundary: `[smallest safe repair scope]`
 
+## Test Coverage Notes
+- Duplicated coverage: `[test pairs and reason, or none found]`
+- Distinct gaps: `[missing behavior and evidence, or none found]`
+
 ## No-Issue Areas
 [important paths inspected where no issue was found]
 ```
+
+Return `Criticality` only after the parent validates the candidate. Subagents may recommend an impact band, but the parent owns final validation, deduplication, and criticality assignment.

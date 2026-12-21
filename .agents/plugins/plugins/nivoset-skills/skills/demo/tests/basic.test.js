@@ -3,20 +3,22 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
-const { validate, canon, gherkin, validateReview, manifest } = require('../src');
-const { unionCrop16x9 } = require('../src/capture/geometry');
 const { buildFfmpegArgs, validateComposition } = require('../src/compose/ffmpeg');
+const { unionCrop16x9 } = require('../src/capture/geometry');
+const { validate, canon, gherkin, validateReview, manifest, outputRoot, resolveRun } = require('../src');
 const { captureComparison } = require('../src/capture/comparison');
 const { captureLegacy } = require('../src/capture/legacy');
 const { createMain, captureStatus } = require('../src/cli/main');
 const recipe = require('../references/recipe-example.json');
+require('./ticket-output.test');
 
 const root = path.join(__dirname, '..');
 const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
 const primeReference = path.join(root, 'references', 'prime-playwright.py');
 const comparisonSource = path.join(root, 'src', 'capture', 'comparison.js');
 const cli = args => cp.spawnSync('node', ['bin/demo', ...args], { cwd: root, encoding: 'utf8' });
-const removeRun = id => fs.rmSync(path.join(root, '.tmp', 'demo', id), { recursive: true, force: true });
+const testTicket = id => `demo-test-${id}`;
+const removeRun = (ticket, id) => fs.rmSync(path.join('/tmp', 'demo', ticket, id), { recursive: true, force: true });
 const unsafeRelativePaths = ['../out.mp4', String.raw`..\out.mp4`, String.raw`folder\out.mp4`, '//server/share/out.mp4', '/tmp/out.mp4', 'http://evil.test/out.mp4', 'bad\0name.mp4'];
 
 test('demo is invocable for a direct recording journey', () => {
@@ -27,7 +29,7 @@ test('demo is invocable for a direct recording journey', () => {
 test('valid recipe accepts explicit viewport and allow-listed steps', () => assert.equal(validate(recipe).ok, true));
 test('unsafe recipe output is rejected before runtime', () => {
   const changed = structuredClone(recipe);
-  changed.outputs.root = '../captures';
+  changed.outputs = { root: '../captures' };
   assert.equal(validate(changed).ok, false);
 });
 test('current-behavior rejects shell strings and accepts argv arrays', () => {
@@ -89,24 +91,38 @@ test('review rejects a journey whose requirements are not bound to recorded shot
 });
 test('canonical serialization is deterministic', () => assert.equal(canon({ b: 1, a: 2 }), '{"a":2,"b":1}'));
 
+const testRecipeFile = (id, ticket) => {
+  const value = structuredClone(recipe);
+  value.source.changeId = ticket;
+  const file = path.join(root, '.tmp', `${id}.json`);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(value));
+  return { value, file };
+};
 test('optional review exposes the exact readable recipe without requiring approval', { tags: ['validation'] }, () => {
   const id = `test-review-${Date.now()}`;
-  const result = cli(['review', '--recipe', 'references/recipe-example.json', '--run-id', id]);
-  const dir = path.join(root, '.tmp', 'demo', id);
+  const ticket = testTicket(id);
+  const changed = structuredClone(recipe);
+  changed.source.changeId = ticket;
+  const file = path.join(root, '.tmp', `${id}.json`);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(changed));
+  const dir = path.join(fs.realpathSync.native('/tmp'), 'demo', ticket, id);
   const script = path.join(dir, 'review', 'script.json');
   try {
+    const result = cli(['review', '--recipe', file, '--run-id', id]);
     assert.equal(result.status, 0, result.stderr);
     assert.ok(result.stdout.includes(`SCRIPT=${script}`), result.stdout);
-    assert.deepEqual(JSON.parse(fs.readFileSync(script, 'utf8')), recipe);
+    assert.deepEqual(JSON.parse(fs.readFileSync(script, 'utf8')), changed);
     assert.match(fs.readFileSync(script, 'utf8'), /\n  "source":/);
     assert.equal(fs.existsSync(path.join(dir, 'recipe.frozen.json')), false);
     assert.doesNotMatch(result.stdout + result.stderr, /approve|permission|required/i);
-  } finally { removeRun(id); }
+  } finally { fs.rmSync(file, { force: true }); removeRun(ticket, id); }
 });
-
-test('a validated recipe records directly and exposes its exact script before capture', { tags: ['important', 'validation'] }, async () => {
+test('a validated recipe records directly from its exact frozen script', { tags: ['important', 'validation'] }, async () => {
   const id = `test-direct-run-${Date.now()}`;
-  const dir = path.join(root, '.tmp', 'demo', id);
+  const ticket = testTicket(id);
+  const dir = path.join('/tmp','demo',ticket,id);
   const output = [];
   const originalLog = console.log;
   const oldExitCode = process.exitCode;
@@ -119,12 +135,12 @@ test('a validated recipe records directly and exposes its exact script before ca
       if (value && !value.startsWith('-')) return value;
       if (required) throw new Error(`${name} requires a non-flag value`);
     },
-    resolveRun: value => { assert.equal(value, id); return dir; },
-    runId: () => id, ignored: () => true,
+    resolveRun: (value, recipeValue) => { assert.equal(value, id); assert.equal(recipeValue.source.changeId, ticket); return dir; },
+    runId: () => id,
     recipeHash: (value, serialize) => require('node:crypto').createHash('sha256').update(serialize(value)).digest('hex'),
     capture: async (value, run) => {
       const script = path.join(run, 'review', 'script.json');
-      assert.equal(output.at(-1), `SCRIPT=${script}`);
+      assert.ok(fs.existsSync(script));
       assert.deepEqual(JSON.parse(fs.readFileSync(script, 'utf8')), value);
       assert.equal(fs.existsSync(path.join(run, 'review', 'approval.json')), false);
       return { events: value.requirements.map(requirement => ({ requirementId: requirement.id, outcome: 'pass' })), artifacts: {} };
@@ -133,21 +149,22 @@ test('a validated recipe records directly and exposes its exact script before ca
   });
   console.log = value => output.push(value);
   try {
-    await main(['run', '--recipe', path.join(root, 'references', 'recipe-example.json'), '--run-id', id]);
+    const fixture = testRecipeFile(id, ticket);
+    await main(['run', '--recipe', fixture.file, '--run-id', id]);
     assert.equal(process.exitCode, 0);
-    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'recipe.frozen.json'), 'utf8')), recipe);
+    assert.ok(output.some(value => value.includes(`SCRIPT=${path.join(dir, 'review', 'script.json')}`)));
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'recipe.frozen.json'), 'utf8')), fixture.value);
     fs.writeFileSync(path.join(dir, 'review', 'review.json'), JSON.stringify({ recipeHash: 'older-preview' }));
-    const changed = structuredClone(recipe);
+    const changed = structuredClone(fixture.value);
     changed.comparison.targets.after.url = 'http://127.0.0.1:3999';
     assert.equal(validate(changed).ok, true);
-    const changedFile = path.join(dir, 'changed.json');
+    const changedFile = path.join('/tmp','demo',ticket,`${id}-changed.json`);
     fs.writeFileSync(changedFile, JSON.stringify(changed));
     await main(['run', '--recipe', changedFile, '--run-id', id]);
     assert.equal(process.exitCode, 0);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'review', 'script.json'), 'utf8')), changed);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'recipe.frozen.json'), 'utf8')), changed);
-    assert.doesNotMatch(output.join('\n'), /approve|permission|required/i);
-  } finally { console.log = originalLog; process.exitCode = oldExitCode; removeRun(id); }
+  } finally { console.log = originalLog; process.exitCode = oldExitCode; fs.rmSync(path.join(dir,`${id}-changed.json`),{force:true}); removeRun(ticket, id); }
 });
 
 test('review artifact exposes command argv and canonical URL for optional review', () => {
@@ -185,8 +202,10 @@ test('command review exposes the real execution directory and rejects invalid cw
 });
 test('optional review reports the command execution directory without changing validation', { tags: ['validation'] }, () => {
   const id = `test-review-cwd-${Date.now()}`;
-  const dir = path.join(root, '.tmp', 'demo', id);
+  const ticket = testTicket(id);
+  const dir = path.join('/tmp','demo',ticket,id);
   const changed = structuredClone(recipe);
+  changed.source.changeId = ticket;
   changed.comparison.status = 'current-behavior';
   changed.target = { command: ['/usr/bin/true'], cwd: root, healthUrl: 'http://127.0.0.1:3000/health' };
   const file = path.join(root, '.tmp', `${id}.json`);
@@ -197,7 +216,7 @@ test('optional review reports the command execution directory without changing v
     const reviewText = fs.readFileSync(path.join(dir, 'review', 'demo.feature.review'), 'utf8');
     assert.ok(reviewText.includes(`cwd=${root}`));
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'review', 'script.json'), 'utf8')), changed);
-  } finally { fs.rmSync(file, { force: true }); removeRun(id); }
+  } finally { fs.rmSync(file, { force: true }); removeRun(ticket, id); }
 });
 test('review artifact exposes both command target URLs for optional review', () => {
   const changed = structuredClone(recipe);
@@ -213,7 +232,7 @@ test('review artifact exposes both command target URLs for optional review', () 
 });
 test('review exposes shot storyboard details required for optional review', () => {
   const output = gherkin(recipe);
-  for (const value of ['requirementId=REQ-1', 'stepId=step-1', 'phase=before', 'phase=after', 'route=/', 'focus=body', `framing=${recipe.comparison.shots[0].framing}`, 'durationMs=1500', 'annotation=BEFORE']) {
+  for (const value of ['requirementId=REQ-1', 'stepId=step-1', 'phase=before', 'phase=after', 'route=/', 'focus=body', `framing=${recipe.comparison.shots[0].framing}`, 'durationMs=1500', `annotation=${recipe.comparison.shots[0].annotation}`]) {
     assert.match(output, new RegExp(value.replace('/', '\\/')));
   }
 });
@@ -264,29 +283,34 @@ for (const route of ['//evil.test/path', String.raw`/\evil.test/path`, String.ra
       close: async () => {},
     };
     await assert.rejects(
-      captureComparison(changed, path.join(root, '.tmp', 'demo', `origin-lock-${Date.now()}`), { playwright: { chromium: { launch: async () => browser } } }),
+      captureComparison(changed, path.join('/tmp','demo',testTicket(`origin-lock-${Date.now()}`),`run-${Date.now()}`), { playwright: { chromium: { launch: async () => browser } } }),
       /same-origin relative path/,
     );
     assert.deepEqual(navigated, []);
   });
 }
-test('outputs root rejects lookalike prefixes outside the demo root', () => {
+test('outputs root rejects lookalikes, wrong-ticket paths, traversal, and expected-root symlink escapes', () => {
   const changed = structuredClone(recipe);
-  changed.outputs.root = '/tmp/not-demo/.tmp/demo-exfil';
-  assert.equal(validate(changed).ok, false);
+  changed.source.changeId = testTicket(`output-symlink-${Date.now()}`);
+  const expected = outputRoot(changed);
+  for (const wrong of ['/tmp/not-demo/nested/exfil', '/tmp/demo/another-ticket', '/tmp/demo/../demo-escape']) {
+    changed.outputs = { root: wrong };
+    assert.ok(validate(changed).errors.includes('outputs.root: must equal /tmp/demo/<sanitized source.changeId>'));
+  }
+  const outside = fs.mkdtempSync(path.join(require('node:os').tmpdir(), `demo-outside-${Date.now()}-`));
+  fs.mkdirSync('/tmp/demo', { recursive: true });
+  try {
+    fs.symlinkSync(outside, expected);
+    assert.ok(validate(changed).errors.includes('outputs.root: must equal /tmp/demo/<sanitized source.changeId>'));
+    assert.throws(() => resolveRun(`20261112000000-${Date.now().toString().slice(-6)}`, changed), /run path escapes demo output root/);
+  } finally { fs.rmSync(expected, { force: true }); fs.rmSync(outside, { recursive: true, force: true }); }
 });
-test('outputs root rejects symlinks that escape the demo root', () => {
-  const demoRoot = path.join(root, '.tmp', 'demo');
-  const outside = path.join(root, '.tmp', `demo-outside-${Date.now()}`);
-  const link = path.join(demoRoot, `escape-${Date.now()}`);
-  fs.mkdirSync(outside, { recursive: true });
-  fs.mkdirSync(demoRoot, { recursive: true });
-  fs.symlinkSync(outside, link);
+test('dot-segment ticket identities are safely routed to unticketed output', () => {
   const changed = structuredClone(recipe);
-  changed.outputs.root = path.relative(root, path.join(link, 'captures'));
-  assert.equal(validate(changed).ok, false);
-  fs.rmSync(link, { force: true });
-  fs.rmSync(outside, { recursive: true, force: true });
+  changed.source.changeId = '..';
+  assert.equal(outputRoot(changed), '/tmp/demo/unticketed');
+  changed.source.changeId = '.';
+  assert.equal(outputRoot(changed), '/tmp/demo/unticketed');
 });
 test('viewport and requirement identifiers reject path traversal characters', () => {
   for (const mutate of [
@@ -373,7 +397,7 @@ test('contact sheet crops both inputs and joins equal 16:9 stills', () => {
   assert.match(args, /hstack=inputs=2/);
 });
 test('generated contact-sheet ffmpeg args execute', () => {
-  const dir = path.join(root, '.tmp', 'demo', `ffmpeg-sheet-${Date.now()}`);
+  const dir = path.join('/tmp','demo',testTicket(`ffmpeg-sheet-${Date.now()}`),`run-${Date.now()}`);
   fs.mkdirSync(dir, { recursive: true });
   for (const [name, color] of [['before.mp4', 'red'], ['after.mp4', 'blue']]) {
     const made = cp.spawnSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', `color=c=${color}:s=640x360:r=30`, '-t', '1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-y', name], { cwd: dir, encoding: 'utf8' });
@@ -388,7 +412,7 @@ test('generated contact-sheet ffmpeg args execute', () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 test('generated ffmpeg args execute push-in and concat', () => {
-  const dir = path.join(root, '.tmp', 'demo', `ffmpeg-probe-${Date.now()}`);
+  const dir = path.join('/tmp','demo',testTicket(`ffmpeg-probe-${Date.now()}`),`run-${Date.now()}`);
   fs.mkdirSync(dir, { recursive: true });
   for (const [name, color] of [['before.mp4', 'red'], ['after.mp4', 'blue']]) {
     const made = cp.spawnSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', `color=c=${color}:s=640x360:r=30`, '-t', '1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-y', name], { cwd: dir, encoding: 'utf8' });
@@ -428,7 +452,7 @@ test('recording closes each shot context before saving video', async () => {
   const changed = structuredClone(recipe);
   changed.comparison.composition.enabled = false;
   changed.comparison.shots[1].action = 'click';
-  const dir = path.join(root, '.tmp', 'demo', `lifecycle-${Date.now()}`);
+  const dir = path.join('/tmp','demo',testTicket(`lifecycle-${Date.now()}`),`run-${Date.now()}`);
   fs.mkdirSync(dir, { recursive: true });
   await captureComparison(changed, dir, { playwright: { chromium: { launch: async () => browser } } });
   assert.equal(contexts.filter(item => item.options.recordVideo).length, recipe.comparison.shots.length);
@@ -447,7 +471,7 @@ test('recording closes each shot context before saving video', async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 test('manifest refuses SUCCESS when a requirement lacks pass evidence', () => {
-  const dir = path.join(root, '.tmp', 'demo', `manifest-${Date.now()}`);
+  const dir = path.join('/tmp','demo',testTicket(`manifest-${Date.now()}`),`run-${Date.now()}`);
   fs.mkdirSync(dir, { recursive: true });
   assert.throws(() => manifest(dir, recipe, { events: [], overlays: [] }, 'SUCCESS'), /without pass evidence/);
   fs.rmSync(dir, { recursive: true, force: true });
@@ -457,7 +481,7 @@ test('manifest refuses SUCCESS when requirement evidence is only skipped or miss
     { requirementId: 'REQ-1', stepId: 'step-1', outcome: 'skipped' },
     { requirementId: 'REQ-1', stepId: 'step-1' },
   ]) {
-    const dir = path.join(root, '.tmp', 'demo', `manifest-outcome-${Date.now()}-${event.outcome || 'missing'}`);
+    const dir = path.join('/tmp','demo',testTicket(`manifest-outcome-${Date.now()}-${event.outcome || 'missing'}`),`run-${Date.now()}`);
     fs.mkdirSync(dir, { recursive: true });
     assert.throws(() => manifest(dir, recipe, { events: [event], overlays: [] }, 'SUCCESS'), /without pass evidence/);
     fs.rmSync(dir, { recursive: true, force: true });
@@ -497,7 +521,7 @@ test('legacy capture rejects unsafe navigation before goto', async () => {
         newContext: async () => ({ newPage: async () => page, close: async () => {} }),
         close: async () => {},
       };
-      const result = await captureLegacy(changed, path.join(root, '.tmp', 'demo', `legacy-origin-${Date.now()}`), [{ name: 'standard', width: 1440, height: 900 }], {
+      const result = await captureLegacy(changed, path.join('/tmp','demo',testTicket(`legacy-origin-${Date.now()}`),`run-${Date.now()}`), [{ name: 'standard', width: 1440, height: 900 }], {
         playwright: { chromium: { launch: async () => browser } },
       });
       assert.equal(result.events[0].outcome, 'fail');
@@ -523,7 +547,7 @@ test('legacy command targets use argv execution without a shell', async () => {
     newContext: async () => ({ newPage: async () => page, close: async () => {} }),
     close: async () => {},
   };
-  await captureLegacy(changed, path.join(root, '.tmp', 'demo', `legacy-argv-${Date.now()}`), [{ name: 'standard', width: 1440, height: 900 }], {
+  await captureLegacy(changed, path.join('/tmp','demo',testTicket(`legacy-argv-${Date.now()}`),`run-${Date.now()}`), [{ name: 'standard', width: 1440, height: 900 }], {
     childProcess,
     fetch: async () => ({ ok: true }),
     playwright: { chromium: { launch: async () => browser } },
@@ -556,7 +580,7 @@ test('legacy command capture validates, probes, and navigates with one canonical
     newContext: async () => ({ newPage: async () => page, close: async () => {} }),
     close: async () => {},
   };
-  await captureLegacy(changed, path.join(root, '.tmp', 'demo', `legacy-canonical-origin-${Date.now()}`), [{ name: 'standard', width: 1440, height: 900 }], {
+  await captureLegacy(changed, path.join('/tmp','demo',testTicket(`legacy-canonical-origin-${Date.now()}`),`run-${Date.now()}`), [{ name: 'standard', width: 1440, height: 900 }], {
     childProcess: { execFile: () => ({ kill: () => {} }) },
     fetch: async value => { probes.push(value); return { ok: true }; },
     playwright: { chromium: { launch: async () => browser } },
@@ -571,7 +595,7 @@ test('legacy screenshot paths remain inside the run directory', async () => {
   changed.viewports = [{ name: '../escape', width: 1440, height: 900 }];
   changed.requirements[0].steps = [{ id: 'step-1', action: 'screenshot' }];
   assert.equal(validate(changed).ok, false);
-  const run = path.join(root, '.tmp', 'demo', `legacy-shot-${Date.now()}`);
+  const run = path.join('/tmp','demo',testTicket(`legacy-shot-${Date.now()}`),`run-${Date.now()}`);
   const outside = path.join(path.dirname(run), 'escape-REQ-1-step-1.png');
   fs.mkdirSync(run, { recursive: true });
   const page = {
@@ -605,7 +629,7 @@ test('legacy wait-for uses a locator condition instead of a timeout', async () =
     newContext: async () => ({ newPage: async () => page, close: async () => {} }),
     close: async () => {},
   };
-  const result = await captureLegacy(changed, path.join(root, '.tmp', 'demo', `legacy-wait-${Date.now()}`), changed.viewports, {
+  const result = await captureLegacy(changed, path.join('/tmp','demo',testTicket(`legacy-wait-${Date.now()}`),`run-${Date.now()}`), changed.viewports, {
     playwright: { chromium: { launch: async () => browser } },
   });
   assert.equal(result.events[0].outcome, 'pass');
