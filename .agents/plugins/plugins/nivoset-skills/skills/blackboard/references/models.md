@@ -54,11 +54,13 @@ Record the model actually used in `dispatch.yaml` (or the light board) so the co
 python scripts/build_subagents.py --target all                        # all three runtimes, into the skill folder
 python scripts/build_subagents.py --out ~/.claude/agents              # install Claude Code subagents user-wide
 python scripts/build_subagents.py --target codex --out .codex/agents  # install Codex agents for a project
-python scripts/build_subagents.py --target openrouter                 # agents.json for your own app
+python scripts/build_subagents.py --target openrouter                 # OpenRouter index + per-role JSON
 python scripts/build_subagents.py --tier fast=standard                # remap a tier
 python scripts/build_subagents.py --pin skeptic=opus                  # pin one role (single target)
 ```
 
-- **Claude Code** — `subagents/bb-*.md`, `model:` set from the tier. See https://code.claude.com/docs/en/sub-agents.
-- **Codex** — `subagents-codex/bb-*.toml` with `name`, `description`, `model`, `model_reasoning_effort`, `sandbox_mode = "read-only"` (experts are propose-only), and `developer_instructions`. Copy to `.codex/agents/` (project) or `~/.codex/agents/` (personal).
-- **OpenRouter** — `subagents-openrouter/agents.json`: one entry per agent with `system` (the full instructions), `model`, and `models` (primary then fallbacks, for OpenRouter's fallback routing). Intended for your own orchestrator, e.g. a Vercel AI SDK app with the OpenRouter provider.
+- **Claude Code** — `subagents/bb-*.md`, with `model:` set from the tier. Shared standards are in `subagents/references/`; keep that directory beside the prompts when installing. Copy the entire output directory to `.claude/agents/` (project) or `~/.claude/agents/` (personal). See https://code.claude.com/docs/en/sub-agents.
+- **Codex** — `subagents-codex/bb-*.toml` with `name`, `description`, `model`, `model_reasoning_effort`, `sandbox_mode = "read-only"` (experts are propose-only), and `developer_instructions`. The instructions name the required `references/<file>` standards; keep the sidecar directory beside the agent TOML files. Copy the entire output directory to `.codex/agents/` (project) or `~/.codex/agents/` (personal).
+- **OpenRouter** — `subagents-openrouter/agents.json` is an index with one entry per role. Each entry retains its metadata and model fields and adds `system_file` naming a sibling `bb-<role>.json` file. That per-role file contains the complete agent record, including `system`. Load each prompt's `references/<file>` standards with the referenced files available beside the JSON output. This layout works for orchestrators that load each record separately, such as a Vercel AI SDK app using the OpenRouter provider.
+
+The generator keeps each agent prompt and index under 300 lines. The generated prompts refer to standards in `references/`, so install or copy the complete runtime output directory rather than an individual agent file.

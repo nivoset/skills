@@ -98,4 +98,3 @@ A `deferred` artifact additionally records `owner`, `authority`, `rationale`, `e
 ```
 
 Prefer `supports`, `challenges`, `responds-to`, `refines`, `depends-on`, `blocks`, `answers`, `derived-from`, `supersedes`, `duplicates`, `requires-review`, `same-family-as`, `shares-invariant-with`, `can-regress`, and `counterexample-to`. Preserve both nodes when creating a relation. Semantic cleanup may change the derived snapshot only after equivalence, traceability, and reversibility have been checked; the events remain immutable.
-

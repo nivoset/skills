@@ -134,4 +134,3 @@ Open a disagreement room when independently supported artifacts conflict on fact
 - resolution, rationale, evidence, and any preserved dissent.
 
 Do not close a disagreement through majority vote, confidence averaging, or last-writer-wins. Evidence may settle factual disagreements. The named authority settles value or tradeoff decisions after the evidence is visible.
-

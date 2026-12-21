@@ -67,7 +67,7 @@ Every contribution and document submitted for acceptance meets its role goal, it
 - Return schema complete; status honest (`passed` only if the role goal is met).
 - Evidence exists, is in scope, and is fresh; observations separated from interpretation; cited figures actually appear in the cited source.
 - Traceability: objective ↔ question ↔ decision ↔ document ↔ plan step ↔ validation check.
-- Documents meet the checklist of their standard (bundled below).
+- Documents meet the checklist of their standard (listed in the shared references below).
 - Decision records: Y-statement complete, ≥2 genuine options, stances recorded, no unresolved `block`, concrete confirmation, contra-memo for one-way doors, status not `accepted` without the decider.
 - Plan steps: objective link, owner, concrete actions, checkable exit criterion, verification.
 
@@ -113,9 +113,9 @@ def demote(content: str) -> str:
 def instructions(body: str, role_id: str, docs: list[Path]) -> str:
     parts = [delink(body), "", OPERATING_RULES.replace("{role_id}", role_id)]
     if docs:
-        parts.append("## Bundled documentation standards\n")
-        for d in docs:
-            parts += [delink(demote(d.read_text())), ""]
+        parts.append("## Required shared references\n")
+        parts.append("Read the applicable files in the `references/` directory beside this generated prompt before contributing:")
+        parts.extend(f"- `references/{d.name}`" for d in docs)
     return "\n".join(parts).rstrip() + "\n"
 
 
@@ -135,6 +135,7 @@ def library(models: dict) -> list[dict]:
             "tier": meta["tier"],
             "tier_basis": meta.get("tier_basis", ""),
             "instructions": instructions(body, meta["id"], linked_docs(body)),
+            "references": linked_docs(body),
         })
     docs = sorted(p for p in DOCS_DIR.glob("*.md") if p.name != "README.md") + [PLANNING]
     roles.append({
@@ -146,6 +147,7 @@ def library(models: dict) -> list[dict]:
         "tier": models["process_roles"]["verifier"],
         "tier_basis": "process role; independence and checklist rigor",
         "instructions": instructions(VERIFIER_BODY, "verifier", docs),
+        "references": docs,
     })
     return roles
 
@@ -172,5 +174,3 @@ def resolve(role: dict, runtime: dict, tier_map: dict, pins: dict) -> dict:
         spec["pinned"] = True
     spec["tier"] = tier
     return spec
-
-

@@ -7,10 +7,11 @@ models per runtime. This script renders the library for one runtime:
 
   claude      -> subagents/bb-<id>.md              (Claude Code subagents, `model:` frontmatter)
   codex       -> subagents-codex/bb-<id>.toml       (Codex custom agents)
-  openrouter  -> subagents-openrouter/agents.json   (system prompts + model fallbacks for your own app)
+  openrouter  -> subagents-openrouter/agents.json   (index + per-role prompt records)
 
-Each output inlines the role definition, the shared operating rules, and the
-documentation standards the role links to, so it works without the skill folder.
+Each role output includes its role definition and shared operating rules. Linked
+documentation standards are copied into a neighboring `references/` directory;
+keep that directory beside the prompts when installing or dispatching agents.
 
 Usage:
   python scripts/build_subagents.py                            # claude, into <skill>/subagents/
