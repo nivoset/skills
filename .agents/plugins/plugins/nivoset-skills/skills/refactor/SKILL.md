@@ -7,7 +7,7 @@ description: Use when refactoring existing code without changing its behavior or
 
 Protect one observable responsibility before moving it. A later agent should understand each private function from its name and use without opening its definition.
 
-**Prefer files under 100 lines of code. Aim for under 200 where practical.** Use size to spot cleanup opportunities, not as a quota. Keep related logic together when splitting it would make the behavior harder to follow.
+**Prefer files under 100 lines of code. Aim for under 200 where practical.** Clarity takes priority. Keep primary screen behaviors and their connections visible in the main page, not buried in a single page hook or wrapper.
 
 ## Dispatch
 
@@ -26,11 +26,20 @@ Each link is a standalone prompt. Append only listed inputs. The coordinator seq
 | Isolate each use | [Prepare caller excerpts](lanes/prepare-reader.md) | One packet per private function |
 | Read each use | [Blind reader](lanes/infer-helper.md) | Recorded inference per function |
 | Grade each inference | [Comprehension grader](lanes/grade-helper.md) | Independent `pass` per function |
+| Discover each affected screen | [Entry-point reader](lanes/discover-screen.md) | Behavior map from the main file alone |
+| Grade each screen | [Screen grader](lanes/grade-screen.md) | Independent `pass` against the original behavior contract |
 | Exercise callers | [Targeted checks](lanes/check-callers.md) | Current test evidence |
 | Review change | [Contract reviewer](lanes/review-contract.md) | `pass` for this chunk |
 | After all passes | [Final verification](lanes/verify-all.md) | All tests and required checks, then fresh contract review of the combined result |
 
-For each blind read use a fresh **tool-free, history-free** small subagent (Luna or equivalent). Send only the reader prompt text, name, import if present and literal caller expressions. Strip comments, hints and definitions, even on the same line. No repository access. Record `reader_input`, `reader_access`, `reader_answer` and source ranges. Only after recording the answer, add `grader_only` evidence for a different fresh subagent. Discard contaminated attempts and repeat with a new isolated reader.
+## Separate blind reads
+
+Use a new **tool-free, history-free** small subagent (Luna or equivalent) per read. Send the selected prompt text plus only:
+
+- **Helper:** name, import if present and literal caller expressions. Strip comments, hints and definitions even on the same line.
+- **Screen:** the current main page file alone, without comment hints. Run both screen lanes for each affected page or screen, including changes to delegated behavior. Skip them for non-screen work. Never reuse a helper reader.
+
+Record `reader_input`, `reader_access` (snapshot, path, ranges and enforced limits) and verbatim `reader_answer`. Only then supply `grader_only` evidence to a separate fresh grader. Discard invalid attempts. On `revise`, clarify the code. Repeat with fresh readers and graders after contamination, corrections or later changes to the file or behavior. No pass without current evidence.
 
 ## Common mistakes and stop signals
 
@@ -38,8 +47,9 @@ For each blind read use a fresh **tool-free, history-free** small subagent (Luna
 |---|---|
 | “Keep `works`”; coverage is high | Prove each outcome with a named assertion first. |
 | “The lead approves” or “I decide” | Use a separate clean grader. |
-| “Retain the trailing comment” or allow read-only tools | Give Luna caller code only. |
+| Read-only tools or comment hints | Isolate the reader and strip hints. |
 | Unclear packet boundaries | Separate reader input from grader evidence. |
+| “The page is short” or “helpers passed” | Require independent screen discovery too. |
 | Earlier suite passed | Verify the final revision. |
 
 **Stop signals:** missing evidence, stale checks, leaked context or unreviewed private functions. Correct the work and repeat affected gates. Log each area, changes, untouched work and reasons, commands, results and blockers. Move to a different independent area. Never report blocked work as complete.
