@@ -1,9 +1,9 @@
 ---
-name: refactoring-in-passes
-description: Use when refactoring existing code without changing its public contract, especially for tangled responsibilities, weak regression tests, or private helpers whose names force callers to open the implementation.
+name: refactor
+description: Use when refactoring existing code without changing its behavior or public API, especially when splitting large functions, extracting helpers, removing duplicate logic, or separating unrelated responsibilities.
 ---
 
-# Refactoring in passes
+# Refactor
 
 Protect one observable responsibility before moving it. A later agent should understand each private function from its name and use without opening its definition.
 
