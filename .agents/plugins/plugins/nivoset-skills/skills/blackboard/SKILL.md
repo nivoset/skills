@@ -62,7 +62,7 @@ Work moves in both directions. A delivery constraint can invalidate an option; a
 
 Specialists are knowledge sources with **propose-only** authority. They never call each other; they communicate through the board. The controller schedules work, validates contributions, and maintains derived state. It may not settle material product, scope, architecture, financial, or operational decisions that belong to the user or another named authority.
 
-Read [references/board-contract.md](references/board-contract.md) before creating or resuming a persisted board. It defines artifact types, the objective tree, the contribution schema, agenda records, sidebars, decision records, the parking lot, and readiness checks.
+Read [references/board-contract.md](references/board-contract.md) and every normative file linked from that index before creating or resuming a persisted board. It defines artifact types, the objective tree, the contribution schema, agenda records, sidebars, decision records, the parking lot, and readiness checks.
 
 ## Step 1 — Frame goal-based objectives
 
