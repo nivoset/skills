@@ -1,0 +1,4 @@
+interface:
+  display_name: Feedback and Haptics
+  short_description: Feedback and Haptics
+  default_prompt: Use $feedback-haptics to map input, contact, confirmation, rejection and urgency to controller or phone feedback and accessible state cues.

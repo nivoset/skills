@@ -1,0 +1,5 @@
+interface:
+  display_name: Visual Design
+  short_description: Design layouts, graphics, interfaces and visual assets
+  default_prompt: Use $visual-design to review this visual at its intended size, preserve
+    its strengths and prioritize the most useful changes.

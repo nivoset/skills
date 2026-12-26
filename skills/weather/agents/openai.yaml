@@ -1,0 +1,5 @@
+interface:
+  display_name: Weather Systems
+  short_description: Coordinate weather, shelter and surface response
+  default_prompt: Use $weather to design a weather transition across an outdoor route
+    and sheltered room, including recovery and accessibility checks.

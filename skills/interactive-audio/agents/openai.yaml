@@ -1,0 +1,4 @@
+interface:
+  display_name: Interaction and Reward Audio
+  short_description: Interaction and Reward Audio
+  default_prompt: Use $interactive-audio to design menu, gameplay, notification, scoring, reward and warning cues with clear timing.

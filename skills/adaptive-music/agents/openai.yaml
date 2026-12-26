@@ -1,0 +1,4 @@
+interface:
+  display_name: Adaptive Music
+  short_description: Adaptive Music
+  default_prompt: Use $adaptive-music to connect original music stems and transitions to intensity, scene states and variable durations.

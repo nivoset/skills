@@ -1,0 +1,4 @@
+interface:
+  display_name: Listening Review and Accessibility
+  short_description: Listening Review and Accessibility
+  default_prompt: Use $listening-review to independently evaluate sound clarity, accessibility, synchronization, fatigue and device compatibility.

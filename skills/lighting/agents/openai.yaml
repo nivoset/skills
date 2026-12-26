@@ -1,0 +1,5 @@
+interface:
+  display_name: Lighting and Color
+  short_description: Plan value, illumination and time-of-day changes
+  default_prompt: Use $lighting to set up a lighting plan that preserves the focal
+    point in both the brightest and darkest conditions.

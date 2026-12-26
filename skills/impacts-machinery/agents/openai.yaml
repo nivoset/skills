@@ -1,0 +1,4 @@
+interface:
+  display_name: Impacts and Mechanisms
+  short_description: Impacts and Mechanisms
+  default_prompt: Use $impacts-machinery to build convincing collisions, destruction, mechanical actions, loops and stops.

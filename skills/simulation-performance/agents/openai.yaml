@@ -1,0 +1,4 @@
+interface:
+  display_name: Simulation Timing and Performance
+  short_description: Simulation Timing and Performance
+  default_prompt: Use $simulation-performance to review update cadence, frame pacing, streaming boundaries, simulation budgets and consistency across devices or network conditions.

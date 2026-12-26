@@ -1,0 +1,5 @@
+interface:
+  display_name: Interior Design
+  short_description: Plan room layouts, circulation and set dressing
+  default_prompt: Use $interior-design to lay out this room from the entrance through
+    its main activity and back to the exit.

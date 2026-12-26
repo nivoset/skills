@@ -1,0 +1,4 @@
+interface:
+  display_name: Core Rules and Game Loops
+  short_description: Core Rules and Game Loops
+  default_prompt: Use $core-rules to define player decisions, legal actions, state changes, rewards, failure and the repeatable loop in any genre.

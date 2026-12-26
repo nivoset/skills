@@ -1,0 +1,5 @@
+interface:
+  display_name: Character Design
+  short_description: Design game characters, creatures, equipment and motion
+  default_prompt: Use $character-design to design and test a worker carrying a heavy
+    object through a crowded market.

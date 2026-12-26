@@ -1,0 +1,4 @@
+interface:
+  display_name: Layering and Procedural Sound
+  short_description: Layering and Procedural Sound
+  default_prompt: Use $sound-layering to combine sources into a sound, design parameter-driven variations and prevent audible repetition.

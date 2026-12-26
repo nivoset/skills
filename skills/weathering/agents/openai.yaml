@@ -1,0 +1,5 @@
+interface:
+  display_name: Weathering and Wear
+  short_description: Build believable wear from material, use and exposure
+  default_prompt: Use $weathering to trace how use, exposure and upkeep would mark
+    this object and turn those causes into controlled material layers.

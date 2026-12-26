@@ -1,0 +1,4 @@
+interface:
+  display_name: Playtesting and Evidence
+  short_description: Playtesting and Evidence
+  default_prompt: Use $playtest-research to plan and independently evaluate usability, balance, accessibility, instrumentation, automated play and player research.

@@ -1,0 +1,4 @@
+interface:
+  display_name: Voice and Dialogue Production
+  short_description: Voice and Dialogue Production
+  default_prompt: Use $voice-dialogue to direct, edit and process speech, dialogue, reactive lines and narration.

@@ -1,0 +1,4 @@
+interface:
+  display_name: Soundscapes and Weather
+  short_description: Soundscapes and Weather
+  default_prompt: Use $soundscapes to shape environmental life, weather, ambience, transitions and meaningful quiet.

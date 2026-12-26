@@ -1,0 +1,4 @@
+interface:
+  display_name: Save, Resume and Recovery
+  short_description: Save, Resume and Recovery
+  default_prompt: Use $save-recovery to handle persistence, checkpoints, interruption, retry, undo, compatibility with previous saves and crash recovery.

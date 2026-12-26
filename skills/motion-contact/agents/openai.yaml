@@ -1,0 +1,4 @@
+interface:
+  display_name: Movement and Physical Contact
+  short_description: Movement and Physical Contact
+  default_prompt: Use $motion-contact to design traversal feel, collision, reach, surface response and the link between movement and animation.

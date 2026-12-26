@@ -1,0 +1,4 @@
+interface:
+  display_name: Spatial Acoustics
+  short_description: Spatial Acoustics
+  default_prompt: Use $spatial-acoustics to plan room response, sound propagation, listener position, occlusion and acoustic transitions.

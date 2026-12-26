@@ -1,0 +1,4 @@
+interface:
+  display_name: Puzzle and Chain Resolution
+  short_description: Puzzle and Chain Resolution
+  default_prompt: Use $puzzle-resolution to specify grid movement, merging, rotations, preview pieces, valid placement, simultaneous clears, cascades and scoring.

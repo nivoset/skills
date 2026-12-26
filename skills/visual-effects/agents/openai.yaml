@@ -1,0 +1,5 @@
+interface:
+  display_name: Visual Effects
+  short_description: Design motion, feedback and effects that stay readable
+  default_prompt: Use $visual-effects to design an effect that explains the event,
+    settles cleanly and remains understandable with reduced motion.

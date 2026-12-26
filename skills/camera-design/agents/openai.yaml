@@ -1,0 +1,5 @@
+interface:
+  display_name: Camera and Framing
+  short_description: Frame views and transitions for legibility and comfort
+  default_prompt: Use $camera-design to evaluate the same route at each supported
+    zoom and keep its important action visible.

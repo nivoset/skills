@@ -1,0 +1,4 @@
+interface:
+  display_name: Game Mechanics Team Session
+  short_description: Game rules and playtesting
+  default_prompt: Use $mechanics-session to coordinate a game mechanics workshop, rules audit, gameplay prototype, balance review or playtest across connected systems.

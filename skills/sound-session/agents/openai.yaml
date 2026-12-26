@@ -1,0 +1,4 @@
+interface:
+  display_name: Sound Design Team Session
+  short_description: Game audio and sound design
+  default_prompt: Use $sound-session to coordinate a complete sound design session, audio audit, game audio production or cross-disciplinary listening review.

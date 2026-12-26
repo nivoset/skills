@@ -1,0 +1,5 @@
+interface:
+  display_name: Art Direction
+  short_description: Define a visual language and test it across examples
+  default_prompt: Use $art-direction to compare two visual directions on the same
+    example and turn the stronger one into a reusable style guide.
