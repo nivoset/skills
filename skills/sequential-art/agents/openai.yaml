@@ -1,0 +1,4 @@
+interface:
+  display_name: Sequential Art
+  short_description: Break story beats into panels and pages
+  default_prompt: Use $sequential-art to break down comics and graphic stories into pages, panels, gutters, spreads and scrolling beats with intentional reveals.

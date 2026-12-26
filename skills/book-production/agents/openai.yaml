@@ -1,0 +1,4 @@
+interface:
+  display_name: Book Production
+  short_description: Prepare print, ebook and audio editions
+  default_prompt: Use $book-production to prepare book interiors, covers, ebook navigation, print proofs, audiobook handoffs and publishing metadata for an approved edition.

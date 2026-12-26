@@ -1,0 +1,4 @@
+interface:
+  display_name: Film Post-Production
+  short_description: Review cuts, sound, color and delivery
+  default_prompt: Use $film-post-production to plan or execute picture editing, sound and VFX turnovers, grading, captions, titles and final screening checks.

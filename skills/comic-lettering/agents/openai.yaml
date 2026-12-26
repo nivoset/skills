@@ -1,0 +1,4 @@
+interface:
+  display_name: Comic Lettering and Proof
+  short_description: Check balloons, captions and reading order
+  default_prompt: Use $comic-lettering to plan comic dialogue, captions, sound words, balloon order, accessible transcripts and final lettering proof.

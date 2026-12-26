@@ -1,5 +1,7 @@
 # Game development skills
 
+Games are one destination in the [creative studio](CREATIVE-STUDIO.md). Start here for game-only work. For cross-medium work use [Creative Producers](skills/creative-producers/SKILL.md) and keep approved story facts separate from game-specific decisions.
+
 Start with [Game Producers](skills/game-producers/SKILL.md) for a raw idea or an integrated review. Give it the constraints you already know. It identifies assumptions, traces a player decision, checks gaps and proposes the smallest useful test. It selects relevant expertise from installed skills. For full coverage, install all six groups.
 
 For a playable build, use [Game Tester](skills/game-tester/SKILL.md) directly. One tester picks the relevant methods and reports evidence, reproduction steps and unverified areas. For blind first contact use a fresh context with only the playable surface and a neutral task. A rules-only walkthrough cannot establish human enjoyment.

@@ -1,0 +1,4 @@
+interface:
+  display_name: Adaptation
+  short_description: Translate the purpose of a scene across media
+  default_prompt: Use $adaptation to translate an original or authorized work between prose, screen, comics and games while preserving its dramatic purpose and tracking deliberate departures.

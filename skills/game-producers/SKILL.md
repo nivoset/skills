@@ -7,6 +7,12 @@ description: "Refine a raw game idea, find design and production gaps, coordinat
 
 Own the connection between the original idea and the next decision. Accept a sentence, sketch, existing design, build or prior review. Start with what the user has. Preserve unusual constraints and distinguishing details. Refine the concept before adding systems. Give the user one integrated answer.
 
+## Shared studio handoff
+
+When Creative Producers supplies an adaptation, keep its baseline revision, protected facts and approved departures. Stay the lead for player outcomes. Use a single game tester, preserve the existing missing-effects pass, and return the playable result or design plus any intentional divergences. Do not call back into the parent coordinator.
+
+Use the [story handoff](references/story-handoff.md) when a game has a narrative dependency or another medium. For an abstract game or isolated rule change, skip the story work. Keep one lead through retest and one editor per shared system. If a shared editor is unavailable, prepare the decision and checks, then label implementation pending.
+
 ## From a seed to a decision
 
 Use the relevant [production methods](references/production.md). Enter at the earliest uncertain decision. Revisit it when evidence changes. Skip steps that cannot change the result.

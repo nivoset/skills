@@ -1,0 +1,4 @@
+interface:
+  display_name: Story Development
+  short_description: Build causal beats and earned payoffs
+  default_prompt: Use $story-development to develop a premise, theme, plot, subplot, emotional arc or ending across narrative media before drafting.

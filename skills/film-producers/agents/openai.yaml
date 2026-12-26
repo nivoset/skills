@@ -1,0 +1,4 @@
+interface:
+  display_name: Film Producers
+  short_description: Plan a film from script to final cut
+  default_prompt: Use $film-producers to coordinate film, trailer, short or episodic screen production from story and screenplay through staging, previs, shooting, post and delivery.

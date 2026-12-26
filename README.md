@@ -4,6 +4,12 @@ This repository is structured to work cleanly with Vercel's agent skills ecosyst
 
 It is set up as a multi-skill repository: each published skill should live under [`skills/`](./skills) in its own directory and include a `SKILL.md` file with YAML frontmatter.
 
+## Creative studio
+
+Start with [Creative Producers](skills/creative-producers/SKILL.md) for an idea or multi-format project. For one destination use [books](skills/book-producers/SKILL.md), [films](skills/film-producers/SKILL.md), [comics](skills/comic-producers/SKILL.md) or [games](skills/game-producers/SKILL.md) directly. Narrow requests can go straight to a craft skill.
+
+See the [studio guide](CREATIVE-STUDIO.md) for routing, companion skills and an adaptation example. The [game inventory](GAME-SKILLS.md) retains the original game entry points. Use the source branch for unreleased work. Marketplace publication follows the existing main-branch workflow.
+
 ## Why This Layout
 
 Vercel's skills tooling expects skills to be discoverable from a repository in standard locations. The safest repository shape for a collection of skills is:
