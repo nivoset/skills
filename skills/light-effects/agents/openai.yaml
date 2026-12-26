@@ -1,0 +1,4 @@
+interface:
+  display_name: Dynamic Light Effects
+  short_description: Dynamic Light Effects
+  default_prompt: Use $light-effects to design transient lighting, glows, flicker, bloom and illumination from changing game events.

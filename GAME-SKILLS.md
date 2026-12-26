@@ -1,8 +1,10 @@
 # Game development skills
 
-Start with [Game Producers](skills/game-producers/SKILL.md) for a raw idea or an integrated review. Give it the constraints you already know. It identifies assumptions, traces a player decision, checks gaps and proposes the smallest useful test. It selects relevant expertise from installed skills. For full coverage, install all five groups.
+Start with [Game Producers](skills/game-producers/SKILL.md) for a raw idea or an integrated review. Give it the constraints you already know. It identifies assumptions, traces a player decision, checks gaps and proposes the smallest useful test. It selects relevant expertise from installed skills. For full coverage, install all six groups.
 
 For a playable build, use [Game Tester](skills/game-tester/SKILL.md) directly. One tester picks the relevant methods and reports evidence, reproduction steps and unverified areas. For blind first contact use a fresh context with only the playable surface and a neutral task. A rules-only walkthrough cannot establish human enjoyment.
+
+For visual effects, start with [Game Effects Team](skills/vfx-session/SKILL.md). Its [missing-effects review](skills/missing-effects-review/SKILL.md) checks which interactions need a visual response and which should stay quiet.
 
 ## Example requests
 
@@ -11,7 +13,7 @@ For a playable build, use [Game Tester](skills/game-tester/SKILL.md) directly. O
 
 ## Source inventory
 
-These are the installable skill sources for five plugins. Agent metadata and references stay inside each skill so it can travel independently. The repository's marketplace is generated separately on main.
+These are the installable skill sources for six plugins. Agent metadata and references stay inside each skill so it can travel independently. The repository's marketplace is generated separately on main.
 
 ### Game Producers
 
@@ -73,6 +75,26 @@ These are the installable skill sources for five plugins. Agent metadata and ref
 - [soundscapes](skills/soundscapes/SKILL.md)
 - [spatial-acoustics](skills/spatial-acoustics/SKILL.md)
 - [voice-dialogue](skills/voice-dialogue/SKILL.md)
+
+### Game Effects Team
+
+- [vfx-session](skills/vfx-session/SKILL.md)
+- [particle-systems](skills/particle-systems/SKILL.md)
+- [elemental-effects](skills/elemental-effects/SKILL.md)
+- [environmental-effects](skills/environmental-effects/SKILL.md)
+- [weather-effects](skills/weather-effects/SKILL.md)
+- [material-reactions](skills/material-reactions/SKILL.md)
+- [magic-effects](skills/magic-effects/SKILL.md)
+- [impact-effects](skills/impact-effects/SKILL.md)
+- [shader-effects](skills/shader-effects/SKILL.md)
+- [motion-effects](skills/motion-effects/SKILL.md)
+- [light-effects](skills/light-effects/SKILL.md)
+- [screen-effects](skills/screen-effects/SKILL.md)
+- [interface-effects](skills/interface-effects/SKILL.md)
+- [persistent-effects](skills/persistent-effects/SKILL.md)
+- [effects-optimization](skills/effects-optimization/SKILL.md)
+- [effects-review](skills/effects-review/SKILL.md)
+- [missing-effects-review](skills/missing-effects-review/SKILL.md)
 
 ### Game Tester
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: Game Effects Team
+  short_description: Game VFX and particle systems
+  default_prompt: Use $vfx-session to coordinate a game VFX pass, missing-reaction audit, or production and review of layered real-time effects.

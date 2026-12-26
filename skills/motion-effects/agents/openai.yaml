@@ -1,0 +1,4 @@
+interface:
+  display_name: Motion and Trails
+  short_description: Motion and Trails
+  default_prompt: Use $motion-effects to create ribbons, motion trails, afterimages and speed cues without obscuring player control.

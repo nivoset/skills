@@ -1,0 +1,4 @@
+interface:
+  display_name: Interface Effects
+  short_description: Interface Effects
+  default_prompt: Use $interface-effects to design UI animation, transitions, rewards, selection, hover, focus, rejection and confirmation effects.

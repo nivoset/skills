@@ -1,0 +1,4 @@
+interface:
+  display_name: Environmental Effects
+  short_description: Environmental Effects
+  default_prompt: Use $environmental-effects to add ambient motion such as pollen, insects, dust, leaves, disturbed grass and drifting debris.

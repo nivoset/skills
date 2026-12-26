@@ -1,0 +1,4 @@
+interface:
+  display_name: Particle Systems
+  short_description: Particle Systems
+  default_prompt: Use $particle-systems to build or tune particle emitters, bursts, forces, collisions and over-life curves for game effects.

@@ -7,7 +7,7 @@ Trace the promises that matter to the current milestone. Each trace should ident
 | Identity and audience | What would still feel distinctive on a gray board? What need or mood is at risk? What should never be added? |
 | Loop and learning | What can a player do without instruction? What changes, what can they learn, what makes a repeat worthwhile? |
 | Rules and world | What if two actions compete, a required resource runs out or the player refuses the intended route? |
-| Presentation | Can the camera, UI, animation, audio and feedback agree about what happened? Can a player tell without sound, color or vibration alone? |
+| Presentation | Can the camera, UI, animation, visual effects, audio and feedback agree about what happened? Can a player tell without sound, color or vibration alone? |
 | Difficulty and motivation | Are failure, recovery, pacing, optional rewards and stopping consistent with the promise? |
 | Continuity | What survives a pause, quit, save, duplicate callback or return after a long absence? |
 | Production | What content scales with states, equipment, locales, devices or players? Which prototype shortcut would invalidate the test? |

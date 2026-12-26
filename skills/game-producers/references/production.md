@@ -44,7 +44,7 @@ Design the cheapest experiment or smallest end-to-end playable slice that resolv
 
 ## Cross-Team Coordination
 
-Route a shared game problem to design, mechanics, sound and independent playtesting and reconcile their work. Consider perspectives from the integration producer, event owner, independent reviewer.
+Route a shared game problem to design, mechanics, VFX, sound and independent playtesting and reconcile their work. Consider perspectives from the integration producer, event owner, independent reviewer.
 
 1. Freeze one revision, player moment and decision. Read the routing guide. Use relevant installed expertise and pass the same constraints to the appropriate specialists. Keep blind players separate from informed specialists. Assign one authority per fact and one editor per artifact. Identify who consumes each output.
 2. Reconcile behavior with presentation on a common timeline. Compare input, eligibility, reservation, commitment, animation, sound, persistence, cancellation and restoration. Pin event identity, timing, fallback, deduplication and tests. When teams disagree look for the smallest observable difference and rerun it under both proposals.

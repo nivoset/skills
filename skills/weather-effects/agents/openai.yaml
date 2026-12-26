@@ -1,0 +1,4 @@
+interface:
+  display_name: Weather Effects
+  short_description: Weather Effects
+  default_prompt: Use $weather-effects to implement visible precipitation, gusts, shelter, snow accumulation, rain splashes and storm transitions.

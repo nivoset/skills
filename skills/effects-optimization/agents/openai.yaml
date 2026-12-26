@@ -1,0 +1,4 @@
+interface:
+  display_name: Effects Optimization
+  short_description: Effects Optimization
+  default_prompt: Use $effects-optimization to budget and profile VFX simulation, transparent overdraw, draw calls, memory, pooling and quality levels.
