@@ -1,0 +1,104 @@
+/* ---------- shell ---------- */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-raised);
+  flex: none;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.brand .mark {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.brand .tag {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.82rem;
+  flex-wrap: wrap;
+}
+.breadcrumb a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+}
+.breadcrumb a:hover {
+  color: var(--accent);
+  background: var(--paper);
+}
+.breadcrumb .current {
+  color: var(--ink);
+  font-weight: 600;
+  padding: 0.15rem 0.4rem;
+}
+.breadcrumb .sep {
+  color: var(--line-strong);
+}
+
+.legend-bar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.legend-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem 0.2rem 0.4rem;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+.legend-dot.solid {
+  background: var(--status-solid);
+}
+.legend-dot.refine {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--status-refine),
+    var(--status-refine) 2px,
+    var(--status-refine-bg) 2px,
+    var(--status-refine-bg) 4px
+  );
+  border: 1px solid var(--status-refine);
+}
+.legend-dot.none {
+  background: var(--paper);
+  border: 1.5px dashed var(--status-none);
+}
+

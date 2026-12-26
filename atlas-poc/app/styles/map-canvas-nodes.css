@@ -1,0 +1,148 @@
+/* ---------- canvas area ---------- */
+
+.canvas-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+.react-flow {
+  background: var(--paper);
+}
+
+/* The default dot pattern anti-aliases into a soft haze at fractional
+   zoom levels (e.g. after fitView). Crisp edges plus a slightly larger dot
+   keep empty canvas space looking like a grid, not a blur. */
+.react-flow__background-pattern.dots {
+  shape-rendering: crispEdges;
+}
+
+.map-hint {
+  max-width: 320px;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+
+.edge-legend {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+}
+.edge-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+  cursor: default;
+}
+.edge-legend-line {
+  width: 20px;
+  height: 0;
+  border-top-width: 2px;
+  flex: none;
+}
+
+/* ---------- map nodes ---------- */
+
+.map-node {
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper-raised);
+  padding: 0.75rem 0.9rem;
+  width: 280px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.map-node:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.map-node.dominant-solid {
+  border-left: 5px solid var(--status-solid);
+}
+.map-node.dominant-needs-refinement {
+  border-left: 5px solid var(--status-refine);
+}
+.map-node.dominant-not-started {
+  border-left: 5px solid var(--status-none);
+}
+.map-node .node-kind {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.25rem;
+}
+.map-node .node-name {
+  font-weight: 600;
+  font-size: 0.98rem;
+  margin-bottom: 0.4rem;
+}
+.map-node .node-desc {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
+}
+.mix-strip {
+  display: flex;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.mix-seg.solid {
+  background: var(--status-solid);
+}
+.mix-seg.needs-refinement {
+  background: var(--status-refine);
+}
+.mix-seg.not-started {
+  background: var(--status-none);
+}
+
+.ghost-node {
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  padding: 0.55rem 0.75rem;
+  width: 190px;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.ghost-node:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.ghost-node .ghost-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.2rem;
+}
+
+.edge-label-chip {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+  font-family: "IBM Plex Mono", monospace;
+  white-space: nowrap;
+}
+
