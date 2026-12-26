@@ -1,0 +1,5 @@
+interface:
+  display_name: Independent Review
+  short_description: Check visual and game designs against their intended use
+  default_prompt: Use $independent-review to test this design at the target size and
+    look for a counterexample to the proposed fix.

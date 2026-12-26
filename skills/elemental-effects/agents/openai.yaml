@@ -1,0 +1,4 @@
+interface:
+  display_name: Elemental Effects
+  short_description: Elemental Effects
+  default_prompt: Use $elemental-effects to design fire, smoke, ice, water, electricity and transitions between elemental states.

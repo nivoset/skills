@@ -1,0 +1,4 @@
+interface:
+  display_name: World Building
+  short_description: Trace how fictional worlds work in practice
+  default_prompt: Use $world-building to build coherent settings, cultures, institutions, histories, economies and speculative rules for stories, games, films or comics.

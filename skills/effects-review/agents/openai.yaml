@@ -1,0 +1,4 @@
+interface:
+  display_name: Effects Review
+  short_description: Effects Review
+  default_prompt: Use $effects-review to independently critique game VFX for plausibility, style, readability, integration, lifecycle, accessibility and cost.

@@ -1,0 +1,4 @@
+interface:
+  display_name: Audio Implementation
+  short_description: Audio Implementation
+  default_prompt: Use $audio-runtime to integrate sound events, playback lifecycle, streaming, voice budgets, routing and performance.

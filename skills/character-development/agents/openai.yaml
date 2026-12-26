@@ -1,0 +1,4 @@
+interface:
+  display_name: Character Development
+  short_description: Develop motives, relationships and voice
+  default_prompt: Use $character-development to develop fictional characters through motives, contradictory beliefs, relationships, speech and behavioral arcs across media.

@@ -1,0 +1,4 @@
+interface:
+  display_name: Screen and Camera Effects
+  short_description: Screen and Camera Effects
+  default_prompt: Use $screen-effects to tune screen overlays, hit direction, damage feedback, camera impulse, distortion and transitions.

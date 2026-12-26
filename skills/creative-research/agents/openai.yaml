@@ -1,0 +1,4 @@
+interface:
+  display_name: Creative Research
+  short_description: Ground creative decisions in references
+  default_prompt: Use $creative-research to investigate reference questions about settings, occupations, history, materials, movement and real-world details for a creative project.

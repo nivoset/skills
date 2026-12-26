@@ -1,0 +1,4 @@
+interface:
+  display_name: Persistent Effects
+  short_description: Persistent Effects
+  default_prompt: Use $persistent-effects to design footprints, scorch marks, ripples, wetness, tracks and lasting disturbances with bounded persistence.

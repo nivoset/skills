@@ -1,0 +1,5 @@
+interface:
+  display_name: Atmosphere and Environmental Storytelling
+  short_description: Layer light, weather, sound and history into a place
+  default_prompt: Use $atmosphere to build a scene around one emotional beat and test
+    which layers actually improve it.

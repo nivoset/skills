@@ -1,0 +1,4 @@
+interface:
+  display_name: Foley and Materials
+  short_description: Foley and Materials
+  default_prompt: Use $foley-materials to design tactile footsteps, movement, clothing, surface contacts and weather-dependent wear.

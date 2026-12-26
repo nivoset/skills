@@ -1,0 +1,4 @@
+interface:
+  display_name: Game Tester
+  short_description: Adaptive game playtesting
+  default_prompt: Use $game-tester to playtest my game and choose the tests most likely to reveal problems.

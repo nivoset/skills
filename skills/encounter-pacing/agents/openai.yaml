@@ -1,0 +1,4 @@
+interface:
+  display_name: Encounters and Dynamic Pacing
+  short_description: Encounters and Dynamic Pacing
+  default_prompt: Use $encounter-pacing to plan challenge curves, encounter direction, combat or noncombat pressure, rest, difficulty adaptation and fairness.

@@ -1,0 +1,4 @@
+interface:
+  display_name: Living Worlds and NPC Behavior
+  short_description: Living Worlds and NPC Behavior
+  default_prompt: Use $living-systems to design autonomous agents, priorities, schedules, awareness, social reactions, ecology and offscreen simulation.

@@ -1,0 +1,4 @@
+interface:
+  display_name: Continuity and Canon
+  short_description: Track canon, timelines and character knowledge
+  default_prompt: Use $continuity to maintain a project bible, track timeline and knowledge, compare versions and find continuity errors across scenes, branches and adaptations.

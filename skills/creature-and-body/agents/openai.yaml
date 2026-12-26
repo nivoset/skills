@@ -1,0 +1,4 @@
+interface:
+  display_name: Creature and Body Sounds
+  short_description: Creature and Body Sounds
+  default_prompt: Use $creature-and-body to give creatures, people and moving objects an expressive physical sound vocabulary.

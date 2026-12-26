@@ -1,0 +1,4 @@
+interface:
+  display_name: Performance and Choreography
+  short_description: Direct gestures, reactions and movement
+  default_prompt: Use $performance-choreography to develop casting criteria, acting beats, reactions, physical comedy, gesture, crowd choreography and animation performance.

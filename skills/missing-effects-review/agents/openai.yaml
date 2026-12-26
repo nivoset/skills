@@ -1,0 +1,4 @@
+interface:
+  display_name: Missing Effects Review
+  short_description: Missing Effects Review
+  default_prompt: Use $missing-effects-review to find missing world reactions and absent action feedback by tracing contacts, state changes, environmental forces and aftermath.

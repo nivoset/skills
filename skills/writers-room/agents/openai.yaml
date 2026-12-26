@@ -1,0 +1,4 @@
+interface:
+  display_name: Writers’ Room
+  short_description: Draft fiction with a consistent point of view
+  default_prompt: Use $writers-room to draft or revise fiction, scenes, prose, comedy, dialogue, narrative voice, transitions and chapter openings from a brief.

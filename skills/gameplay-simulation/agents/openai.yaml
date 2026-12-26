@@ -1,0 +1,5 @@
+interface:
+  display_name: Gameplay and Simulation
+  short_description: Define or diagnose game mechanics and autonomous worlds
+  default_prompt: Use $gameplay-simulation to specify resource collection with competing
+    workers, interruptions and save recovery.

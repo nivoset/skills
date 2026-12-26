@@ -1,0 +1,4 @@
+interface:
+  display_name: Comic Producers
+  short_description: Guide a comic from premise to proof
+  default_prompt: Use $comic-producers to coordinate an original comic, graphic novel, strip or scrolling series from script through panel layouts, lettering, sequential art and proof.

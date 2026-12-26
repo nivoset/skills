@@ -1,0 +1,4 @@
+interface:
+  display_name: Film Direction
+  short_description: Stage scenes and prioritize coverage
+  default_prompt: Use $film-direction to plan screen direction, staging, rehearsals, dramatic emphasis, actor movement, coverage and set priorities.

@@ -1,0 +1,4 @@
+interface:
+  display_name: Audience Experience
+  short_description: Check cues, pacing and audience understanding
+  default_prompt: Use $audience-experience to evaluate comprehension, humor, emotional pacing, attention, accessibility and payoff for readers, viewers, listeners or players.

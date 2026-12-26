@@ -1,0 +1,4 @@
+interface:
+  display_name: Book Producers
+  short_description: Guide a manuscript from brief to proof
+  default_prompt: Use $book-producers to plan and coordinate fiction, short stories, novels, editorial revisions, print, ebook and audiobook production from a brief or manuscript.
