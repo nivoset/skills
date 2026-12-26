@@ -172,6 +172,16 @@ The `vette` skill:
 - recommends the minimum test or harness additions needed when stable verification is not possible with the current setup
 - uses a shared report format with severity and confidence, not numeric scoring
 
+List reviewer metadata locally:
+
+```bash
+python3 scripts/list-vette-reviewers.py
+python3 scripts/list-vette-reviewers.py --search billing
+python3 scripts/list-vette-reviewers.py --json
+```
+
+The command includes all reviewer briefs, showing YAML header fields where present and the Markdown title/purpose as fallback for engineering briefs.
+
 ## Planning Skills
 
 Use `planning` as the main entrypoint for local repository planning. It selects between decision-first planning for material tradeoffs and outcome-to-ticket planning when the desired result is settled. `planning-codebase-researcher` and `planning-decomposer` remain available as focused companions.

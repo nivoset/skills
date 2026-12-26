@@ -1,245 +1,59 @@
 ---
 name: vette
-description: Use when reviewing an implementation plan, codebase, feature area, or pull request for likely defects, missed requirements, weak tests, security gaps, data risks, UX mismatches, or reliability issues before or after implementation.
+description: Use when reviewing code, implementation plans, documentation, stories, game-project material, or related images for defects, omissions, inconsistencies, clarity, or audience impact.
 ---
 
 # Vette
 
-## Purpose
+## Role and boundaries
 
-Use this skill to find, validate, prioritize, and document likely product and engineering risks before they become defects. It covers incomplete behavior, weak tests, missing validation, unhandled failures, product mismatches, security and privacy gaps, data integrity issues, financial correctness risks, and flows where tests could pass while the product is broken.
+Vette is the single review coordinator for code, plans, documentation, stories, game-project material, and supplied images. The parent owns scope, evidence validation, priority, disagreements, coverage, and synthesis. Critics inspect only their assigned element to answer one question; they do not edit artifacts, decide author or product intent, or establish canon.
 
-This skill is the orchestrator. It owns plan review, repository mapping, investigation planning, subagent coordination, deduplication, prioritization, and final report assembly.
+Read the ask and supplied material first. Inspect only enough relevant project structure, sources, requirements, audience/stage, tests, and references to establish the review boundary. An explicit ask determines scope; discovering other artifact types does not authorize reviewing them. With no narrower target, inspect the available project and select evidence-supported concerns rather than assuming it is software. Preserve uncertainty when audience, authority, sources, images, or runnable checks are absent.
 
-## When to Use
+Prefer read-only investigation. Do not commit or apply fixes. Existing tests, scripts, and static checks may be run when they do not change tracked files. If a useful failing test would be invasive, describe it rather than creating it. Stop after 25 meaningful findings and add: `Finding cap reached. Run a follow-up risk review after these issues are triaged or repaired.`
 
-- Use when the user asks for a risk review, defect review, quality sweep, breakage review, or pre-implementation critique.
-- Use when the user provides a current plan and wants recommendations about best approaches, missed cases, testing gaps, or implementation risks.
-- Use when the user wants subagents to review the whole codebase or a named subsystem.
-- Use when the user wants a single merged report instead of disconnected notes.
-- Do not use when the user wants implementation or repairs instead of investigation.
+## Select and dispatch
 
-## Scope Inputs
+Before spawning, produce a compact roster with reviewer label, one named target, one question, evidence/trigger, and `needed` or `possibly useful`. `Needed` means explicitly requested, mandatory for the applicable story domain, or necessary to assess the requested outcome. `Possibly useful` requires a concrete signal in scoped material and enough evidence to answer a distinct question. Dispatch both selected categories. Mere availability or speculation is not a trigger.
 
-Default to a whole-codebase review unless the user provides a plan or narrower scope.
+Read only selected briefs. Use the existing engineering lanes and the editorial/documentation catalog in [`references/reviewer-catalog.md`](references/reviewer-catalog.md). The catalog is a lookup, not another coordinator. Each brief supplies lane-specific criteria; give every critic the same assignment shape below.
 
-If the prompt narrows scope, accept freeform language and resolve it into one or more of these selectors:
+**Assignment contract.** Parent supplies reviewer/focus, named element, single question, exact source scope, purpose/audience, authority/version or reader-knowledge boundary where relevant, exclusions, and expected return. Dispatch independent critics in parallel. A lane is a source of candidate questions, not permission to investigate unrelated topics: separate targets/questions get separate agents only when independently useful. Do not combine lanes to fit a limit, duplicate a question, or fill unused capacity. Adjacent concerns are handoffs, not expanded investigation. Follow up only for a material evidence gap, disagreement, or newly identified distinct concern.
 
-- `path`
-- `module`
-- `route`
-- `workflow`
-- `screen`
-- `data model`
-- `job`
-- `integration`
-- `permission boundary`
-- `implementation plan`
+Each critic returns its inspected scope, commands actually run, and one of: candidate findings, `no issue`, or `not assessable` with the missing evidence. Each candidate includes location, observation, evidence, impact, confidence, smallest recommendation or question, and classification: defect, requirement/canon contradiction, clarity risk, taste preference, or unverified concern. Critics may separately hand off an adjacent concern without investigating it. Parent verifies evidence and assigns final severity.
 
-State the resolved scope near the top of the report.
+Reader-response critics receive only knowledge available by their target beat. Source/canon critics receive authoritative versions and approved decisions. The C-Vil continuity lane requires its configured `c-vil-world-review` agent and versioned charter. If either is unavailable, mark that lane not assessable and name the missing authority; never impersonate it or establish canon. AI-associated-artifact review identifies observable patterns, never authorship. Visual-consistency review requires usable supplied images and references; without them mark not assessable, never invent a visual finding.
 
-## Core Rules
+Every in-scope story review selects **Over-explanation after the beat**. C-Vil story reviews also select **C-Vil Absurdity**. These mandatory story lanes do not apply to docs-only, code-only, or image-only reviews. Under a slot limit, story over-explanation takes the first slot and C-Vil absurdity the second; mark every applicable undispatched lane unreviewed, never merge lanes.
 
-- Inspect the plan and codebase before asking the operator questions.
-- Prefer read-only investigation.
-- You may run existing tests, scripts, and static checks that do not change repo-tracked files.
-- Do not commit changes.
-- Do not apply fixes.
-- Do not permanently alter the repo.
-- If a useful failing test would be expensive or invasive, describe it in the finding instead of creating it.
-- If a temporary local test would clearly improve validation, ask first.
-- If a trial test is created with approval, document the file, test name, purpose, and expected failure behavior. Do not commit it.
-- Follow the repo's existing testing standards and harnesses whenever they exist.
-- If stable verification is not possible with current tests or tooling, explain the minimum test or harness additions needed to make investigation reliable.
-- Stop after 25 meaningful findings. If you hit the cap, add: `Finding cap reached. Run a follow-up risk review after these issues are triaged or repaired.`
+For a supplied plan, select focused plan-risk assignments before implementation-code review. Split the relevant questions—architecture/conventions, edge and failure paths, tests, rollout/rollback/observability, and ambiguous requirements—across distinct critics only where each is useful and evidence-supported. No one plan critic receives the whole checklist.
 
-## Naming Clarity Notes
+## Engineering selection checklist
 
-Vette should actively flag confusing names when they could mislead a person or agent during future review, repair, or test extension. Apply this broadly, especially for test names and local variables that sit near risky behavior.
+Use this checklist only within relevant scoped engineering material; it is not an instruction to run every vector. Select only a concern grounded in the request or inspected evidence:
 
-These are notes by default, not findings:
+- permission/ownership, cross-account leakage, destructive-action safety
+- payment/billing, data integrity, core flow, state transitions, race/idempotency
+- silent/unhandled/swallowed failures, validation and validation drift
+- dependency/integration, file/import/export, pagination/filter/sort, cache/stale data
+- background jobs, configuration/environment assumptions, observability
+- product-copy mismatch, test weakness/mock honesty/negative-path gaps, maintainability risks hiding defects
 
-- Add a concise `Naming note` when a test name, variable name, helper name, or fixture name is vague, misleading, implementation-focused, or broad enough that a future maintainer could misunderstand what behavior or value it represents.
-- Include a concrete suggested replacement when the surrounding code makes the domain intent clear.
-- Keep variable, helper, and fixture naming feedback as notes unless the name plausibly hides a product defect, security issue, data issue, or unreliable test.
-- For test names, use `Recommended` only when the name is so vague or misleading about what behavior it tests that future confusion is effectively certain, such as `works`, `handles errors`, `validates input`, or a name that promises different coverage than the assertions provide.
-- When the `naming` or `test-name` skill would request a rename, vette still downgrades it to a note unless the `Recommended` test-name threshold above is met or there is a concrete defect risk.
+## Operator questions
 
-## Severity And Confidence
+Ask only when product intent cannot be inferred from code, tests, docs, or UI copy; signals conflict; a finding depends on a business rule; and one narrow answer resolves the uncertainty. Prefer a narrow multiple-choice question. If ambiguity needs many follow-ups, report `Needs external research` instead.
 
-Severity is based on business impact, not elegance.
+## Naming clarity notes
 
-- `Critical`: likely security breach, privacy leak, data corruption, financial loss, cross-tenant access, broken critical production flow, or irreversible destructive action
-- `High`: likely to break an important workflow, silently lose work, mislead users, or create repeated support load
-- `Medium`: incomplete behavior, unhandled edge cases, meaningful test gaps, or confusing failure states
-- `Low`: real issue with limited expected user or business harm
+Flag confusing test names, variables, helpers, or fixtures when they could mislead future review, repair, or test extension. These are notes by default; include a concrete replacement when intent is evident. Keep ordinary naming feedback out of findings unless it plausibly hides a product/security/data defect or unreliable test. For test names, use `Recommended` only when the name is so vague or misleading that future confusion is effectively certain (for example, `works`, `handles errors`, `validates input`, or a promise unsupported by assertions).
 
-Confidence levels:
+## Severity and confidence
 
-- `Confirmed`
-- `High confidence`
-- `Likely`
-- `Needs external research`
-- `Speculative`
+Severity reflects business impact, not elegance: `Critical` (likely security/privacy breach, data corruption, financial loss, cross-tenant access, broken critical production flow, or irreversible destruction); `High` (important workflow breakage, silent loss, user deception, or repeated support load); `Medium` (incomplete behavior, unhandled edge cases, meaningful test gaps, or confusing failure states); `Low` (real issue with limited expected harm). Confidence: `Confirmed`, `High confidence`, `Likely`, `Needs external research`, or `Speculative`. Do not use numeric scores. Keep taste preferences distinct from factual defects.
 
-Do not use numeric scoring.
+## Final report
 
-## Investigation Workflow
+Synthesize into one `# Vette Report`. Include target/purpose and scope; reviewer coverage and selection reasons; prioritized, evidence-verified findings; meaningful disagreements/evidence gaps; and status. Include plan recommendations, testing gaps, copy mismatches, naming notes, and commands only when relevant. A clean or partial review states its evidence limits. Do not force engineering/testing notes into story critics' returns.
 
-1. Map the repository before planning findings.
-2. If the user provided or referenced a plan, run the Plan Risk Pass before deeper review lanes.
-3. Identify:
-   - app type and architecture
-   - main user-facing flows
-   - backend or API routes
-   - frontend routes and screens
-   - background jobs
-   - external integrations
-   - authentication and authorization boundaries
-   - data models and persistence
-   - validation layers
-   - test framework and test layout
-   - high-risk modules
-   - product copy, labels, or docs that imply behavior
-4. Build an investigation plan using the attack vectors below, ordered by business risk.
-5. Run focused review lanes in this priority order unless the repo clearly suggests a better order:
-   - security, privacy, and permissions
-   - data integrity
-   - financial correctness
-   - core flow
-   - error handling
-   - validation
-   - race and idempotency
-   - external integrations
-   - test weakness
-   - frontend state and UX
-   - observability
-   - maintainability risk
-6. For each review lane:
-   - state scope
-   - inspect relevant files
-   - identify candidate issues
-   - validate through code, tests, docs, schemas, contracts, or existing checks
-   - avoid broad questions
-   - mark confidence clearly
-   - avoid low-value noise
-7. Merge duplicates, prioritize by business impact, and produce one combined report.
-
-## Plan Risk Pass
-
-When the user provides an implementation plan, current approach, ticket breakdown, or proposed architecture, review that plan before launching deeper lanes.
-
-Evaluate:
-
-- whether the approach matches existing architecture and local conventions
-- simpler or safer approaches already available in the codebase
-- likely missed edge cases, negative paths, permissions, validation, persistence, concurrency, and rollback behavior
-- test gaps that would let the planned work appear complete while still being broken
-- migration, rollout, observability, and support risks
-- ambiguous requirements that materially change implementation or acceptance tests
-- places where the plan overreaches, under-specifies behavior, or couples unrelated work
-
-Return plan recommendations early in the report. Tie each recommendation to evidence from the codebase or an explicit unresolved assumption.
-
-## Attack Vectors
-
-Run all of these, weighted by business impact:
-
-1. Permission and ownership mismatch
-2. Cross-tenant or cross-account leakage
-3. Destructive action safety
-4. Payment and billing correctness
-5. Core flow happy-path breakage
-6. Silent failure
-7. Unhandled exception
-8. Swallowed error
-9. Missing validation
-10. Validation drift
-11. State-machine invalid transition
-12. Race condition
-13. Idempotency gap
-14. External dependency failure
-15. File, import, or export failure
-16. Pagination, filter, or sort boundary
-17. Cache or stale data
-18. Background job failure
-19. Configuration or environment assumption
-20. Product copy mismatch
-21. Weak assertion
-22. Mock honesty
-23. Negative-path gap
-24. Test could pass while product is broken
-25. Observability gap
-26. Maintainability risk hiding defects
-
-## Operator Questions
-
-Do not ask broad questions. Ask only when:
-
-- product intent cannot be inferred from code, tests, docs, or UI copy
-- the codebase contains conflicting signals
-- the issue depends on business rules
-- one narrow answer will resolve the uncertainty
-
-When asking:
-
-- prefer a narrow multiple-choice style question
-- ask only what is needed to classify or validate the finding
-- if ambiguity would require many follow-ups, create a `Needs external research` finding instead
-
-## Review Lane Briefs
-
-Use these nested briefs when the investigation benefits from decomposition. They are not standalone skills; load only the briefs relevant to the scope.
-
-- [`reviews/security-privacy-permissions.md`](./reviews/security-privacy-permissions.md)
-- [`reviews/data-integrity.md`](./reviews/data-integrity.md)
-- [`reviews/financial-correctness.md`](./reviews/financial-correctness.md)
-- [`reviews/core-flow.md`](./reviews/core-flow.md)
-- [`reviews/error-handling.md`](./reviews/error-handling.md)
-- [`reviews/validation.md`](./reviews/validation.md)
-- [`reviews/race-idempotency.md`](./reviews/race-idempotency.md)
-- [`reviews/external-integrations.md`](./reviews/external-integrations.md)
-- [`reviews/test-weakness.md`](./reviews/test-weakness.md)
-- [`reviews/frontend-state-ux.md`](./reviews/frontend-state-ux.md)
-- [`reviews/observability.md`](./reviews/observability.md)
-- [`reviews/maintainability-risk.md`](./reviews/maintainability-risk.md)
-
-## Report Format
-
-Return a single combined report in this structure:
-
-```md
-# Vette Report
-## Executive summary
-## Scope investigated
-## Plan recommendations
-## Commands run
-## Findings by priority
-## Testing gaps
-## Product or copy mismatches
-## Needs external research
-## Follow-up recommendation
-```
-
-Omit `Plan recommendations` only when no plan was provided or inferred.
-
-Group findings by `Critical`, `High`, `Medium`, and `Low`.
-
-Fully document `Critical`, `High`, and `Medium` findings. Summarize `Low` findings unless they are especially actionable or reveal a broader pattern.
-
-Use this finding schema:
-
-- Title
-- Severity
-- Confidence
-- Priority rationale
-- User / business impact
-- What appears to happen
-- What should happen
-- Evidence
-- QA validation notes
-- Engineering notes
-- Suggested resolution
-- Suggested tests
-- Open questions
-- Status
+For each finding, include a concise title, final severity and confidence, location, observation, evidence, impact, and smallest recommendation or question. Use the relevant classification. Summarize low-impact findings unless especially actionable. Omit irrelevant report sections rather than filling them with boilerplate.
