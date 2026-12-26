@@ -11,7 +11,7 @@ Use this skill to find tests that appear to protect important behavior but would
 
 ## Scope Inputs
 
-Default to the full codebase. Narrow when the prompt names a `path`, `module`, `workflow`, `route`, `screen`, `integration`, or `data model`.
+Inspect only the element and source scope assigned by the parent; do not broaden to the full codebase. Answer one assigned question and route adjacent concerns as handoffs.
 
 ## Core Rules
 
@@ -62,6 +62,6 @@ Attack vectors to emphasize:
 
 ## Reporting
 
-Return a standalone scoped `# Vette Report`.
+Return the shared vette critic result: inspected scope, commands actually run, and candidate findings, `no issue`, or `not assessable` with missing evidence. Each candidate gives location, observation, evidence, impact, confidence, smallest recommendation or question, and classification (defect, requirement/canon contradiction, clarity risk, taste preference, or unverified concern). Do not set final severity or produce a standalone report.
 
 Treat missing or weak tests around billing, permissions, destructive actions, and core workflows as potentially `High` severity even without a reproduced production bug.
