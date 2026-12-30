@@ -1,0 +1,4 @@
+interface:
+  display_name: Game Producers
+  short_description: Refine ideas and find gaps
+  default_prompt: Use $game-producers to turn my raw game idea into a clear pitch and the smallest useful prototype.

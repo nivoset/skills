@@ -1,0 +1,5 @@
+interface:
+  display_name: World and Level Design
+  short_description: Plan or critique a game level and its environment
+  default_prompt: Use $world-design to map a village route and verify its crossings,
+    landmarks and interaction spaces.

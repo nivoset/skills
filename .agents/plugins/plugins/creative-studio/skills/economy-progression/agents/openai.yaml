@@ -1,0 +1,4 @@
+interface:
+  display_name: Economy and Progression
+  short_description: Economy and Progression
+  default_prompt: Use $economy-progression to balance rewards, resources, shops, unlocking, optional goals, difficulty growth and late-game value.

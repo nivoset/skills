@@ -1,0 +1,4 @@
+interface:
+  display_name: Audio Direction
+  short_description: Audio Direction
+  default_prompt: Use $audio-direction to define an original sound identity and emotional palette for a project, brand, game, story or scene.

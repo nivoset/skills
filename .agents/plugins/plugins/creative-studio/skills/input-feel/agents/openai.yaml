@@ -1,0 +1,4 @@
+interface:
+  display_name: Input Feel and Forgiveness
+  short_description: Input Feel and Forgiveness
+  default_prompt: Use $input-feel to review responsiveness, control mapping, buffering, gesture ambiguity, aim assistance and fair timing windows.

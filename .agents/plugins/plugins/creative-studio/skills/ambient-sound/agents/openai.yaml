@@ -1,0 +1,5 @@
+interface:
+  display_name: Ambient Sound
+  short_description: Plan a soundscape, transitions and quiet moments
+  default_prompt: Use $ambient-sound to plan the soundscape and how it changes when
+    the listener steps through a doorway.

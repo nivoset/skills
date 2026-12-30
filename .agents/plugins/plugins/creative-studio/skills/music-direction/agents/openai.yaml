@@ -1,0 +1,4 @@
+interface:
+  display_name: Music Direction and Original Scoring
+  short_description: Music Direction and Original Scoring
+  default_prompt: Use $music-direction to plan or create original instrumental themes, sonic signatures and musical arcs.

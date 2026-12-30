@@ -39,7 +39,7 @@ Use one producer for a standalone project. Bring in Creative Producers when the 
 
 [game-producers](skills/game-producers/SKILL.md) · [mechanics-session](skills/mechanics-session/SKILL.md) · [game-tester](skills/game-tester/SKILL.md)
 
-See the [full game inventory](GAME-SKILLS.md) for all 67 original game skills. Skill directories remain flat and independently installable. These groups describe responsibility and do not change existing names. The shared [routing guide](skills/creative-producers/references/routing.md) lists the available handoffs. Install the producer and any companions you want to invoke. For the whole studio use the repository bundle. A standalone producer can still prepare a bounded plan without pretending unavailable specialists ran.
+See the [game design and review inventory](GAME-SKILLS.md) for the selected game craft and checking skills. Skill directories remain flat and independently installable. These groups describe responsibility and do not change existing names. The shared [routing guide](skills/creative-producers/references/routing.md) lists the available handoffs. Install the producer and any companions you want to invoke. For the whole studio use the repository bundle. A standalone producer can still prepare a bounded plan without pretending unavailable specialists ran.
 
 ## How to staff the work
 

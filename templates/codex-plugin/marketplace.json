@@ -5,16 +5,16 @@
   },
   "plugins": [
     {
-      "name": "nivoset-skills",
+      "name": "creative-studio",
       "source": {
         "source": "local",
-        "path": "./.agents/plugins/plugins/nivoset-skills"
+      "path": "./.agents/plugins/plugins/creative-studio"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Developer Tools"
+      "category": "Productivity"
     }
   ]
 }

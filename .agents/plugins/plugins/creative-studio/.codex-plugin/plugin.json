@@ -1,0 +1,28 @@
+{
+  "name": "creative-studio",
+  "version": "0.1.148",
+  "description": "Creative production and review skills for books, film, comics, games, sound, and visual effects.",
+  "author": {
+    "name": "Nivoset",
+    "url": "https://github.com/nivoset"
+  },
+  "homepage": "https://github.com/nivoset/skills",
+  "repository": "https://github.com/nivoset/skills",
+  "keywords": ["creative production", "writing", "games", "review"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Creative Studio",
+    "shortDescription": "Creative production and checking across media.",
+    "longDescription": "Reusable skills for creative production, critique, continuity, editing, visual design, sound, effects, and playtesting across games, books, films and comics.",
+    "developerName": "Nivoset",
+    "category": "Productivity",
+    "capabilities": ["Creative production", "Review", "Playtesting"],
+    "websiteURL": "https://github.com/nivoset/skills",
+    "defaultPrompt": [
+      "Develop this idea into a story and compare two treatments.",
+      "Review this scene for continuity and audience understanding.",
+      "Playtest this game prototype and report reproducible findings."
+    ],
+    "brandColor": "#111827"
+  }
+}

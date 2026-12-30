@@ -1,0 +1,4 @@
+interface:
+  display_name: Production Design
+  short_description: Coordinate sets, props and wardrobe
+  default_prompt: Use $production-design to design film sets, locations, props, dressing, wardrobe, makeup and practical visual continuity for screen production.

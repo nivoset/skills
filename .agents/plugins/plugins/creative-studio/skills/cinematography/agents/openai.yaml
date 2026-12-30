@@ -1,0 +1,4 @@
+interface:
+  display_name: Cinematography
+  short_description: Plan framing, lighting and camera movement
+  default_prompt: Use $cinematography to design shot lists, lens and camera choices, lighting, storyboards, coverage and previs for a screen sequence.

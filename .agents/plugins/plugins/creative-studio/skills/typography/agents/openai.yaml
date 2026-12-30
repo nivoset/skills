@@ -1,0 +1,5 @@
+interface:
+  display_name: Typography and Fonts
+  short_description: Choose and test fonts for the actual output
+  default_prompt: Use $typography to choose type for this design and test the hardest
+    words, numerals and smallest output size.

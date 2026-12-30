@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo_root="$(git rev-parse --show-toplevel)"
 marketplace_root="$repo_root/.agents/plugins"
-plugin_root="$marketplace_root/plugins/nivoset-skills"
+plugin_root="$marketplace_root/plugins/creative-studio"
 manifest_template="$repo_root/templates/codex-plugin/plugin.json"
 marketplace_template="$repo_root/templates/codex-plugin/marketplace.json"
 patch_version="$(git rev-list --count HEAD)"
@@ -24,6 +24,6 @@ sed "s/\"version\": \"0.1.0\"/\"version\": \"$version\"/" \
   "$manifest_template" > "$plugin_root/.codex-plugin/plugin.json"
 cp "$marketplace_template" "$marketplace_root/marketplace.json"
 
-printf 'Built nivoset-skills %s with %s skills.\n' \
+printf 'Built creative-studio %s with %s skills.\n' \
   "$version" \
   "$(find "$plugin_root/skills" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')"

@@ -1,0 +1,4 @@
+interface:
+  display_name: Magic and Abilities
+  short_description: Magic and Abilities
+  default_prompt: Use $magic-effects to design legible spells, status auras, portals, enchantments and ability telegraphs.

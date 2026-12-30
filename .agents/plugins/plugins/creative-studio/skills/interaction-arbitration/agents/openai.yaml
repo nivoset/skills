@@ -1,0 +1,4 @@
+interface:
+  display_name: Interaction and Task Ownership
+  short_description: Interaction and Task Ownership
+  default_prompt: Use $interaction-arbitration to resolve selection, object use, concurrent jobs, reservations, handoffs, conflicting commands and resource claims.

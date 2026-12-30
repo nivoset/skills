@@ -1,0 +1,4 @@
+interface:
+  display_name: Reactive Dialogue and World Memory
+  short_description: Reactive Dialogue and World Memory
+  default_prompt: Use $reactive-narrative to design context-aware dialogue, hints, quest history, interruptible conversations and continuity across play.

@@ -1,0 +1,5 @@
+interface:
+  display_name: User Interfaces
+  short_description: Design controls, responsive HUDs and screen states
+  default_prompt: Use $interface-design to simplify this interface and verify that
+    its main action remains reachable across input modes.

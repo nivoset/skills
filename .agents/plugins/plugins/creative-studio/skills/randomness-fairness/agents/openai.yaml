@@ -1,0 +1,4 @@
+interface:
+  display_name: Randomness and Fairness
+  short_description: Randomness and Fairness
+  default_prompt: Use $randomness-fairness to design random placement, spawn and loot selection, candidate filters, probability, reproducible seeds and perceived fairness.

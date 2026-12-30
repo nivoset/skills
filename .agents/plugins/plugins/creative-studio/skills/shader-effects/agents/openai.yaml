@@ -1,0 +1,4 @@
+interface:
+  display_name: Shader Effects
+  short_description: Shader Effects
+  default_prompt: Use $shader-effects to design and implement dissolves, heat distortion, refraction, animated surfaces and procedural material effects.

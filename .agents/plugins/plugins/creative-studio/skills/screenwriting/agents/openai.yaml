@@ -1,0 +1,4 @@
+interface:
+  display_name: Screenwriting
+  short_description: Turn a dramatic beat into screen action
+  default_prompt: Use $screenwriting to turn a premise or source into a film or television script, scene breakdown, treatment or screenplay revision.

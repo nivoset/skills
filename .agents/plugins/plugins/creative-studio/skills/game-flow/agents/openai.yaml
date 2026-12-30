@@ -1,0 +1,5 @@
+interface:
+  display_name: Game Flow
+  short_description: Design progression, traversal and development flow
+  default_prompt: Use $game-flow to trace first play, a mistake, recovery and return,
+    then choose the smallest prototype that tests the loop.

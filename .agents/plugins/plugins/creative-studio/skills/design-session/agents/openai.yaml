@@ -1,0 +1,5 @@
+interface:
+  display_name: Design Session
+  short_description: Coordinate a design team around one shared brief
+  default_prompt: Use $design-session to select the right specialists for this design,
+    compare their findings and check the revision.

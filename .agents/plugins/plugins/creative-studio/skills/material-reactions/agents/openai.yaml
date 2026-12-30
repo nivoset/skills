@@ -1,0 +1,4 @@
+interface:
+  display_name: Material Reactions
+  short_description: Material Reactions
+  default_prompt: Use $material-reactions to design material-specific contact responses including dust, splinters, glass, mud, sparks and wet surfaces.

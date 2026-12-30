@@ -1,0 +1,4 @@
+interface:
+  display_name: Creative Producers
+  short_description: Coordinate a story across creative media
+  default_prompt: Use $creative-producers to coordinate a raw creative idea, shared story world or multi-format production across books, films, comics and games.

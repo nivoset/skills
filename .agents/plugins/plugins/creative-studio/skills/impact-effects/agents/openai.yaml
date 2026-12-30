@@ -1,0 +1,4 @@
+interface:
+  display_name: Impact and Destruction
+  short_description: Impact and Destruction
+  default_prompt: Use $impact-effects to create collision hits, fractures, shockwaves, debris, recoil accents and destruction feedback.

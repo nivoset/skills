@@ -1,0 +1,4 @@
+interface:
+  display_name: Mixing and Delivery
+  short_description: Mixing and Delivery
+  default_prompt: Use $mix-and-delivery to balance dialogue, music, ambience and effects for the requested device or distribution format.

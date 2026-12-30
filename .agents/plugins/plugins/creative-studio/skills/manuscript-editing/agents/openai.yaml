@@ -1,0 +1,4 @@
+interface:
+  display_name: Manuscript Editing
+  short_description: Edit fiction while preserving author voice
+  default_prompt: Use $manuscript-editing to perform developmental, scene, line, copy or proof passes on fiction while preserving the author’s voice and decisions.
