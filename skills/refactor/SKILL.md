@@ -13,7 +13,17 @@ Protect one observable responsibility before moving it. A later agent should und
 
 Each link is a standalone prompt. Append only listed inputs. The coordinator sequences passes, logs results and may perform non-review work. Serialize writers.
 
-**Every review or grade requires a fresh, read-only subagent, including retries.** Start with no inherited conversation, memory or access to agent histories. Supply only the named evidence, not the author's reasoning, decisions, plans, preferred verdict, prior reviews or work log. Use scoped snapshots when necessary. Never self-grade. If isolation or a required reviewer is unavailable, mark the gate `blocked`.
+**Every review or grade requires a fresh independent reviewer, including retries.** Use the strongest isolation the runtime can enforce. A blind read is valid only when the reviewer cannot access tools, repository files, history, shared context or prior answers. A read-only prompt or workspace is not isolation.
+
+## Isolation and progressive fallback
+
+Before extracting a private helper or moving screen behavior, check the runtime's actual controls in this order:
+
+1. Start a fresh Luna (or equivalent) session with inherited conversation disabled and tools, repository mounts, memory and agent history explicitly disabled. Record the controls the runtime confirms; a prompt asking the reviewer not to use tools is not proof.
+2. If the runtime cannot disable those capabilities on a normal subagent, use a supported isolated reviewer session or disposable packet-only environment that enforces the same limits. Send only the prepared packet. Record the environment and enforced limits.
+3. If neither mode is available, do not run or claim a blind pass. Omit the optional helper extraction or screen-affecting refactor, keep the tested behavior fix, and continue unrelated delivery work (targeted checks, contract review, final verification, PR, Vette and demo as applicable). Report the skipped refactor and concrete isolation limitation. Do not let this optional gate block the rest of the task.
+
+If the user explicitly requires the extraction or a blind-review result, report it as `blocked` until an enforced isolated reviewer is available. Never replace a blind read with self-review, a normal repository-visible subagent, or a reviewer instructed to ignore accessible context.
 
 ## Pass order
 
@@ -34,12 +44,12 @@ Each link is a standalone prompt. Append only listed inputs. The coordinator seq
 
 ## Separate blind reads
 
-Use a new **tool-free, history-free** small subagent (Luna or equivalent) per read. Send the selected prompt text plus only:
+Use a new **tool-free, history-free** small subagent (Luna or equivalent) per read, but only after confirming those restrictions are enforced by the runtime. Send the selected prompt text plus only:
 
 - **Helper:** name, import if present and literal caller expressions. Strip comments, hints and definitions even on the same line.
 - **Screen:** the current main page file alone, without comment hints. Run both screen lanes for each affected page or screen, including changes to delegated behavior. Skip them for non-screen work. Never reuse a helper reader.
 
-Record `reader_input`, `reader_access` (snapshot, path, ranges and enforced limits) and verbatim `reader_answer`. Only then supply `grader_only` evidence to a separate fresh grader. Discard invalid attempts. On `revise`, clarify the code. Repeat with fresh readers and graders after contamination, corrections or later changes to the file or behavior. No pass without current evidence.
+Record `reader_input`, `reader_access` (snapshot, path, ranges and enforced limits) and verbatim `reader_answer`. Only then supply `grader_only` evidence to a separate fresh grader. Discard invalid attempts. On `revise`, clarify the code. Repeat with fresh readers and graders after contamination, corrections or later changes to the file or behavior. No pass without current evidence. If enforced isolation is unavailable and the read is optional, follow step 3 above and continue the remaining workflow.
 
 ## Common mistakes and stop signals
 
