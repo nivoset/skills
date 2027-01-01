@@ -7,7 +7,8 @@ Use one producer for a standalone project. Bring in Creative Producers when the 
 | Request | Start here | First result |
 |---|---|---|
 | A raw idea, team selection or several outputs | [Creative Producers](skills/creative-producers/SKILL.md) | A brief, a representative moment and one lead per output |
-| Novel, short story or audiobook | [Book Producers](skills/book-producers/SKILL.md) | Scene, editorial plan or edition proof |
+| Novel or short story | [Book Producers](skills/book-producers/SKILL.md) | Scene, editorial plan or edition proof |
+| Audiobook preparation or narrated edition | [Audiobook Director](skills/audiobook-director/SKILL.md) | Canonical-source pronunciation, performance plan and verified audition |
 | Film, trailer or episode | [Film Producers](skills/film-producers/SKILL.md) | Script, staged scene or cut |
 | Comic, strip or scrolling series | [Comic Producers](skills/comic-producers/SKILL.md) | Page, viewport sequence or lettered proof |
 | Interactive experience | [Game Producers](skills/game-producers/SKILL.md) | Playable decision, feedback and recovery |
@@ -33,7 +34,7 @@ Use one producer for a standalone project. Bring in Creative Producers when the 
 
 **Shared visual, sound and effects work**
 
-[design-session](skills/design-session/SKILL.md) · [character-design](skills/character-design/SKILL.md) · [art-direction](skills/art-direction/SKILL.md) · [typography](skills/typography/SKILL.md) · [sound-session](skills/sound-session/SKILL.md) · [voice-dialogue](skills/voice-dialogue/SKILL.md) · [mix-and-delivery](skills/mix-and-delivery/SKILL.md) · [vfx-session](skills/vfx-session/SKILL.md) · [independent-review](skills/independent-review/SKILL.md)
+[design-session](skills/design-session/SKILL.md) · [character-design](skills/character-design/SKILL.md) · [art-direction](skills/art-direction/SKILL.md) · [typography](skills/typography/SKILL.md) · [sound-session](skills/sound-session/SKILL.md) · [voice-dialogue](skills/voice-dialogue/SKILL.md) · [Audiobook Director](skills/audiobook-director/SKILL.md) · [mix-and-delivery](skills/mix-and-delivery/SKILL.md) · [vfx-session](skills/vfx-session/SKILL.md) · [independent-review](skills/independent-review/SKILL.md)
 
 **Games**
 
@@ -60,7 +61,7 @@ Try the [project bible](templates/creative-studio/project-bible.md) and [worked 
 | Review a chapter for premature knowledge. | Continuity compares knowledge and disclosure. Manuscript Editing can propose a local repair. No automatic rewrite. |
 | Show a nervous character without changing their appearance. | Character Development and Performance work on tactics, actions and timing. |
 | Check a broken game repair prompt after a save. | Game Tester chooses the reproduction. Game Producers routes the responsible correction only if requested. |
-| Prepare an ebook and an audiobook from a revised manuscript. | Book Production and Voice and Dialogue track the same edition, affected navigation and new pickups. |
+| Prepare an ebook and an audiobook from a revised manuscript. | Book Production and Audiobook Director track the same edition, pronunciation, book-wide emotional flow, affected navigation and new pickups. |
 
 ## Optional integrations
 

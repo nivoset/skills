@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audiobook Director"
+  short_description: "Prepare, direct and check narrated books"
+  default_prompt: "Prepare the supplied manuscript for audiobook narration: preserve canonical text, build a pronunciation review and a whole-book performance sidecar, then validate and audition before the full render."

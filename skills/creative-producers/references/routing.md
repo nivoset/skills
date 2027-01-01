@@ -34,7 +34,7 @@ For a broad independent critique use the existing critics workflow on its own te
 - Film: screenwriting for playable script action, film-direction for staging, performance-choreography for acting and movement, production-design for sets and props, cinematography for coverage, film-post-production for editing and finishing.
 - Comics: sequential-art for page or scroll layouts and comic-lettering for balloon order, typography and proof.
 - Shared visuals: design-session for general visual design, character-design for appearance, art-direction for the visual system, typography for type, independent-review for visual critique. Character psychology stays with character-development.
-- Shared sound: sound-session for audio, voice-dialogue for performance and pickups, mix-and-delivery for finishing. Shared effects: vfx-session for visual effects, effects-review for critique. For linear media replace gameplay triggers with shot and time references. Omit game-only checks. Do not treat an asset plan as a generated asset.
+- Shared sound: sound-session for audio, voice-dialogue for performance and pickups, audiobook-director for manuscript-to-narration pronunciation and whole-book performance plans and verified audio handoffs, mix-and-delivery for finishing. Shared effects: vfx-session for visual effects, effects-review for critique. For linear media replace gameplay triggers with shot and time references. Omit game-only checks. Do not treat an asset plan as a generated asset.
 - Games: use the game producer's own routing for mechanics-session, design-session, sound-session, vfx-session and one game-tester. Broad scene reviews retain the check for missing effects. Use story skills only when a narrative dependency exists.
 
 ## Optional project workflows
