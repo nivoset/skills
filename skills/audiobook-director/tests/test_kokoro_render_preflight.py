@@ -3,7 +3,7 @@ import copy,sys,tempfile,unittest
 from pathlib import Path
 SKILL=Path(__file__).resolve().parents[1];sys.path.insert(0,str(SKILL/'scripts'))
 from audiobook_prepare import Source,build,save_json
-from kokoro_render import verified_queue,hfile,fp
+from kokoro_render import verified_queue,hfile,fp,acoustic_cache_key
 from test_audiobook_prepare import approved_plan,FIXTURE
 class AdapterGate(unittest.TestCase):
  def setUp(self):
@@ -16,6 +16,10 @@ class AdapterGate(unittest.TestCase):
   d,_,q,r=build(self.source,self.plan);self.assertTrue(r['render_ready'],r);save_json(self.sidecar,d);return d
  def test_exact_ready_queue_and_controls(self):
   self.write();d,q,c,s=verified_queue(self.sidecar,FIXTURE,self.model,self.voices);self.assertEqual(len(q),len(c));self.assertTrue(all(x['speed']==.98 and x['voice']=='fixture-voice' for x in c))
+ def test_acoustic_cache_reuses_exact_dry_voice_across_review_revisions(self):
+  self.write();d,q,c,s=verified_queue(self.sidecar,FIXTURE,self.model,self.voices);a=c[0];b=copy.deepcopy(a);b['pause_before_ms']=900;b['pause_after_ms']=1500
+  self.assertEqual(acoustic_cache_key('phonemes',a),acoustic_cache_key('phonemes',b))
+  b['speed']=.93;self.assertNotEqual(acoustic_cache_key('phonemes',a),acoustic_cache_key('phonemes',b));self.assertNotEqual(acoustic_cache_key('phonemes',a),acoustic_cache_key('changed',a))
  def test_reject_changed_model(self):
   self.write();self.model.write_bytes(b'changed model');self.assertRaisesRegex(ValueError,'SHA mismatch',verified_queue,self.sidecar,FIXTURE,self.model,self.voices)
  def test_reject_unapproved_pace(self):

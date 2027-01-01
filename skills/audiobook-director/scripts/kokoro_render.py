@@ -5,12 +5,12 @@ Requires a separately installed kokoro_onnx, onnxruntime, numpy, soundfile,
 and optional PyAV for chapter-marked M4A. Run prepare/validate first.
 """
 from __future__ import annotations
-import argparse, hashlib, json, math, os, sys, time, wave
+import argparse, hashlib, json, math, os, sys, time, wave, shutil
 from pathlib import Path
 from fractions import Fraction
 
 os.environ.update(CUDA_VISIBLE_DEVICES='-1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',HF_HUB_OFFLINE='1')
-VERSION='1.0.0';RATE=24000
+VERSION='1.0.1';RATE=24000
 
 def canonical(v):return json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
 def fp(v):return hashlib.sha256(canonical(v).encode('utf-8')).hexdigest()
@@ -29,6 +29,12 @@ def require(ok,s):
 def numeric(v,low,high,where):
  require(type(v) in (int,float) and math.isfinite(v) and low<=v<=high,f'Invalid {where}: {v!r}')
  return float(v)
+
+def acoustic_cache_key(phonemes,controls):
+    # Approval/source provenance stays in the reviewed queue; waveform reuse depends only
+    # on exact audible model inputs. Assembly-only pauses do not invalidate dry takes.
+    fields=('voice','speed','language','sentence_pause','clause_pause','adapter_version','model_sha256','voices_sha256')
+    return fp({'phonemes':phonemes,'controls':{k:controls[k] for k in fields},'continuous':False,'sample_rate':RATE})
 
 def verified_queue(sidecar:Path,source:Path,model:Path,voices:Path):
  d=load(sidecar);require(d.get('validation',{}).get('render_ready') is True,'Sidecar is not reviewed/validated render-ready; do not bypass the preflight.')
@@ -56,7 +62,7 @@ def verified_queue(sidecar:Path,source:Path,model:Path,voices:Path):
  return d,q,controls,last_provider['settings']
 
 def main(argv=None):
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--sidecar',required=True,type=Path);ap.add_argument('--source',required=True,type=Path);ap.add_argument('--model',required=True,type=Path);ap.add_argument('--voices',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--audition',help='Comma-separated unit IDs; separate audition only, never a full render marker');ap.add_argument('--encode-m4a',action='store_true',help='Encode a completed full job with PyAV chapter metadata');ap.add_argument('--resume-stale-lock',action='store_true',help='Remove a lock only after its exact prior process is proven absent');ap.add_argument('--idle',action='store_true',help='Use Windows idle priority for audio work when psutil is available');args=ap.parse_args(argv)
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--sidecar',required=True,type=Path);ap.add_argument('--source',required=True,type=Path);ap.add_argument('--model',required=True,type=Path);ap.add_argument('--voices',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--audition',help='Comma-separated unit IDs; separate audition only, never a full render marker');ap.add_argument('--encode-m4a',action='store_true',help='Encode a completed full job with PyAV chapter metadata');ap.add_argument('--resume-stale-lock',action='store_true',help='Remove a lock only after its exact prior process is proven absent');ap.add_argument('--idle',action='store_true',help='Use Windows idle priority for audio work when psutil is available');ap.add_argument('--reuse-cache',action='append',type=Path,default=[],help='Read-only earlier revision segments directory; exact acoustic keys only');args=ap.parse_args(argv)
  d,q,ctrl,settings=verified_queue(args.sidecar,args.source,args.model,args.voices)
  require(d.get("review_scope")!="audition" or args.audition,"Audition-only review cannot authorize full production.")
  if args.audition:
@@ -86,23 +92,29 @@ def main(argv=None):
   kokoro=Kokoro.from_session(ses,str(args.voices));cache=out/'segments';cache.mkdir(exist_ok=True)
   job={'adapter_version':VERSION,'source_sha256':d['source']['sha256'],'sidecar_sha256':hfile(args.sidecar),'queue_sha256':d['queue_sha256'],'mode':lock_payload['mode'],'unit_ids':[r['unit_id'] for r in q],'renderer_sha256':fp(settings),'expected_rows':len(q)}
   pjob=out/'render-job.json';require(not pjob.exists() or load(pjob)==job,'Output directory belongs to a different source/plan; use a new revision.')
-  write(pjob,job);rendered=[]
+  write(pjob,job);rendered=[];reused=0;generated=0
+  external_caches=[p.resolve() for p in args.reuse_cache]
+  require(all(p.is_dir() for p in external_caches),'Earlier cache directory not found')
   for i,(r,c) in enumerate(zip(q,ctrl),1):
-   # Explicit adapter key includes every audible input, model hashes, and cache provenance.
-   key=fp({'compiled':r['cache_key'],'render_text_sha256':sha_text(r['render_text']),'controls':c});wav=cache/f'{key}.wav';manifest=cache/f'{key}.json';audio=None
-   if wav.is_file() and manifest.is_file():
-    m=load(manifest)
-    if m.get('cache_key')==key and m.get('sha256')==hfile(wav):
-     a,sr=sf.read(wav,dtype='float32');require(sr==RATE and a.ndim==1 and len(a)==m['samples'] and np.isfinite(a).all(),'Cached audio invalid');audio=a
+   text=r['render_text'];phonemes=kokoro.tokenizer.phonemize(text,c['language']);require(phonemes.strip(),f'No phonemes from approved unit {r["unit_id"]}')
+   key=acoustic_cache_key(phonemes,c);wav=cache/f'{key}.wav';manifest=cache/f'{key}.json';audio=None
+   for folder in [cache]+external_caches:
+    candidate=folder/f'{key}.wav';cm=folder/f'{key}.json'
+    if candidate.is_file() and cm.is_file():
+     m=load(cm)
+     if m.get('audio_cache_key')==key and m.get('sha256')==hfile(candidate) and m.get('engine_phonemes')==phonemes:
+      a,sr=sf.read(candidate,dtype='float32');require(sr==RATE and a.ndim==1 and len(a)==m['samples'] and np.isfinite(a).all(),'Cached audio invalid');audio=a;reused+=1
+      if candidate.resolve()!=wav.resolve():
+       tmp=wav.with_suffix('.wav.tmp');shutil.copyfile(candidate,tmp);os.replace(tmp,wav);write(manifest,{'audio_cache_key':key,'sha256':hfile(wav),'samples':len(audio),'engine_phonemes':phonemes,'controls':c,'reused_verified_audio':True})
+      break
    if audio is None:
     if psutil:
      while psutil.virtual_memory().available<3*1024**3:time.sleep(20)
-    text=r['render_text'];phonemes=kokoro.tokenizer.phonemize(text,c['language']);require(phonemes.strip(),f'No phonemes from approved unit {r["unit_id"]}')
     a,sr=kokoro.create(phonemes,voice=c['voice'],speed=c['speed'],lang=c['language'],is_phonemes=True,sentence_pause=c['sentence_pause'],clause_pause=c['clause_pause']);audio=np.asarray(a,dtype=np.float32)
     require(sr==RATE and audio.ndim==1 and len(audio)>0 and np.isfinite(audio).all() and float(np.max(np.abs(audio)))>.001,'Invalid generated audio')
-    audio*=min(1,.85/float(np.max(np.abs(audio))));tmp=wav.with_suffix('.wav.tmp');sf.write(str(tmp),audio,RATE,subtype='PCM_16',format='WAV');os.replace(tmp,wav);write(manifest,{'cache_key':key,'sha256':hfile(wav),'samples':len(audio),'engine_phonemes':phonemes,'controls':c})
+    audio*=min(1,.85/float(np.max(np.abs(audio))));tmp=wav.with_suffix('.wav.tmp');sf.write(str(tmp),audio,RATE,subtype='PCM_16',format='WAV');os.replace(tmp,wav);write(manifest,{'audio_cache_key':key,'sha256':hfile(wav),'samples':len(audio),'engine_phonemes':phonemes,'controls':c});generated+=1
    rendered.append({'row':r,'controls':c,'path':wav,'key':key,'samples':len(audio)})
-   if i%5==0 or i==len(q):write(out/'progress.json',{'status':'rendering','completed_rows':i,'total_rows':len(q),'unit_id':r['unit_id'],'chapter_id':r['chapter_id'],'pid':os.getpid()});print(f'{i}/{len(q)} {r["unit_id"]}',flush=True)
+   if i%5==0 or i==len(q):write(out/'progress.json',{'status':'rendering','completed_rows':i,'total_rows':len(q),'reused_rows':reused,'generated_rows':generated,'unit_id':r['unit_id'],'chapter_id':r['chapter_id'],'pid':os.getpid()});print(f'{i}/{len(q)} {r["unit_id"]}',flush=True)
   # Assemble chapters without adding the same beat pause on each speaker fragment.
   groups=[]
   for x in rendered:
@@ -125,7 +137,7 @@ def main(argv=None):
      with wave.open(str(x['path']),'rb') as a:require(a.getnchannels()==1 and a.getsampwidth()==2 and a.getframerate()==RATE and a.getnframes()==x['samples'],'Invalid segment WAV');w.writeframesraw(a.readframes(a.getnframes()));samples+=a.getnframes()
      if not nxt or nxt['beat_id']!=r['beat_id']:samples+=pause(c['pause_after_ms'])
    os.replace(t,p);chapters.append({'chapter_id':chapter,'title':titles.get(chapter,chapter),'path':p.name,'sha256':hfile(p),'start_sample':start,'samples':samples,'seconds':samples/RATE});start+=samples
-  report={'mode':job['mode'],'source_sha256':d['source']['sha256'],'queue_sha256':d['queue_sha256'],'rendered_rows':len(rendered),'expected_rows':len(q),'sample_rate':RATE,'total_samples':start,'duration_seconds':start/RATE,'chapters':chapters,'unsupported_direct_emotion':True,'book_title':settings.get('book_title'),'author':settings.get('author'),'status':'audition_rendered' if args.audition else 'full_wav_rendered_awaiting_listening_qa'}
+  report={'mode':job['mode'],'source_sha256':d['source']['sha256'],'queue_sha256':d['queue_sha256'],'rendered_rows':len(rendered),'reused_rows':reused,'generated_rows':generated,'expected_rows':len(q),'sample_rate':RATE,'total_samples':start,'duration_seconds':start/RATE,'chapters':chapters,'unsupported_direct_emotion':True,'book_title':settings.get('book_title'),'author':settings.get('author'),'status':'audition_rendered' if args.audition else 'full_wav_rendered_awaiting_listening_qa'}
   write(out/('audition-complete.json' if args.audition else 'render-complete.json'),report);write(out/'progress.json',{'status':report['status'],'completed_rows':len(q),'total_rows':len(q)})
   if args.encode_m4a:encode(out,report)
   print(json.dumps({'mode':report['mode'],'rows':len(rendered),'chapters':len(chapters),'seconds':start/RATE,'output':str(out)}),flush=True)
